@@ -1,0 +1,25 @@
+# Etapa 1: Imagem base
+FROM node:20-alpine
+
+# Etapa 2: Diretório de trabalho
+WORKDIR /app
+
+# Etapa 3: Copiar dependências e instalar
+COPY package*.json ./
+COPY package-lock.json ./
+RUN npm install
+
+# Etapa 4: Copiar restante dos arquivos
+COPY . .
+
+# Gerar cliente do Prisma
+RUN npx prisma generate
+
+# Compilar projeto
+RUN npm run build
+
+# Etapa 5: Expor porta padrão do NestJS
+EXPOSE 3001
+
+# Etapa 6: Comando de inicialização
+CMD ["node", "dist/main"]
