@@ -31,8 +31,23 @@ model Startup {
 }
 
 enum Maturity {
-  IDEATION   // ideação
-  OPERATION  // operação
-  TRACTION   // tração
-  SCALE      // escala
+  IDEATION // ideação
+  OPERATION // operação
+  TRACTION // tração
+  SCALE // escala
+}
+
+model User {
+  id       String @id @default(uuid())
+  name     String
+  email    String
+  password String
+  typeUser TypeUsers
+}
+
+enum TypeUsers {
+  common //Comum
+  evaluator //Avaliador 
+  manager //Gestor
+  admin //adm
 }
