@@ -1,4 +1,4 @@
-import { Controller, Post, Body, Get, Param, Patch, Delete, Put } from '@nestjs/common';
+import { Controller, Post, Body, Get, Param, Put, Delete } from '@nestjs/common';
 import { ChallengesService } from './challenges.service';
 import { CreateChallengeDto } from './dto/create-challenge.dto';
 import { UpdateChallengeDto } from './dto/update-challenge.dto';
@@ -13,9 +13,8 @@ export class ChallengesController {
   @Post()
   @ApiOperation({ summary: 'Criar um novo desafio' })
   @ApiBody({ type: CreateChallengeDto })
-  @ApiResponse({ status: 201, description: 'Desafio criado com sucesso', type: ChallengeResponseDto })
-  @ApiResponse({ status: 400, description: 'Dados inválidos' })
-  @ApiResponse({ status: 500, description: 'Erro interno do servidor' })
+  @ApiResponse({ status: 201, description: 'Desafio criado com sucesso!', type: ChallengeResponseDto })
+  @ApiResponse({ status: 400, description: "Dados inválidos!" })
   create(@Body() dto: CreateChallengeDto) {
     return this.svc.create(dto);
   }
@@ -24,7 +23,7 @@ export class ChallengesController {
   @ApiOperation({ summary: 'Listar todos os desafios' })
   @ApiQuery({ name: 'status', required: false, enum: ['RASCUNHO', 'ATIVO', 'ENCERRADO'] })
   @ApiResponse({ status: 200, description: 'Lista de desafios', type: [ChallengeResponseDto] })
-  @ApiResponse({ status: 500, description: 'Erro interno do servidor' })
+  @ApiResponse({ status: 404, description: "Nenhum desafio encontrado." })
   findAll() {
     return this.svc.findAll();
   }
@@ -32,9 +31,8 @@ export class ChallengesController {
   @Get(':id')
   @ApiOperation({ summary: 'Obter um desafio por ID' })
   @ApiParam({ name: 'id', type: String, description: 'ID do desafio' })
-  @ApiResponse({ status: 200, description: 'Desafio encontrado', type: ChallengeResponseDto })
-  @ApiResponse({ status: 404, description: 'Desafio não encontrado' })
-  @ApiResponse({ status: 500, description: 'Erro interno do servidor' })
+  @ApiResponse({ status: 200, description: 'Desafio encontrado!', type: ChallengeResponseDto })
+  @ApiResponse({ status: 404, description: "Desafio não encontrado!" })
   findOne(@Param('id') id: string) {
     return this.svc.findOne(id);
   }
@@ -43,10 +41,9 @@ export class ChallengesController {
   @ApiOperation({ summary: 'Atualizar um desafio por ID' })
   @ApiParam({ name: 'id', type: String, description: 'ID do desafio' })
   @ApiBody({ type: UpdateChallengeDto })
-  @ApiResponse({ status: 200, description: 'Desafio atualizado com sucesso', type: ChallengeResponseDto })
-  @ApiResponse({ status: 400, description: 'Dados inválidos' })
-  @ApiResponse({ status: 404, description: 'Desafio não encontrado' })
-  @ApiResponse({ status: 500, description: 'Erro interno do servidor' })
+  @ApiResponse({ status: 200, description: 'Desafio atualizado com sucesso!', type: ChallengeResponseDto })
+  @ApiResponse({ status: 400, description: "Dados inválidos!" })
+  @ApiResponse({ status: 404, description: "Desafio não encontrado!" })
   update(@Param('id') id: string, @Body() data: UpdateChallengeDto) {
     return this.svc.update(id, data);
   }
@@ -54,9 +51,8 @@ export class ChallengesController {
   @Delete(':id')
   @ApiOperation({ summary: 'Remover um desafio por ID' })
   @ApiParam({ name: 'id', type: String, description: 'ID do desafio' })
-  @ApiResponse({ status: 200, description: 'Desafio removido com sucesso', type: ChallengeResponseDto })
-  @ApiResponse({ status: 404, description: 'Desafio não encontrado' })
-  @ApiResponse({ status: 500, description: 'Erro interno do servidor' })
+  @ApiResponse({ status: 200, description: 'Desafio removido com sucesso!', type: ChallengeResponseDto })
+  @ApiResponse({ status: 404, description: "Desafio não encontrado!" })
   remove(@Param('id') id: string) {
     return this.svc.remove(id);
   }
