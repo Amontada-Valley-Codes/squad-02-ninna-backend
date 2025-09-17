@@ -11,8 +11,8 @@ model Startup {
   id           String   @id @default(uuid())
   name         String // nome
   cnpj         String   @unique
-  sector       String // segmento
-  problem      String // problema
+  segment      String // segmento
+  problem      String[] // problema
   technologies String[] // tecnologias
   maturity     Maturity // maturidade
   location     String // localização
