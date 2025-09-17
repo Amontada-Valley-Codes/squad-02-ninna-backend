@@ -1,9 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -17,8 +11,8 @@ model Startup {
   id           String   @id @default(uuid())
   name         String // nome
   cnpj         String   @unique
-  sector       String // segmento
-  problem      String // problema
+  segment      String // segmento
+  problem      String[] // problema
   technologies String[] // tecnologias
   maturity     Maturity // maturidade
   location     String // localização
@@ -35,4 +29,100 @@ enum Maturity {
   OPERATION  // operação
   TRACTION   // tração
   SCALE      // escala
+}
+
+model User {
+  id       String   @id @default(uuid())
+  name     String
+  email    String   @unique
+  password String
+  typeUser TypeUsers
+
+  ideias      Idea[]
+  comentarios Comment[]
+  votos       Vote[]
+}
+
+enum TypeUsers {
+  common    // Comum
+  evaluator // Avaliador 
+  manager   // Gestor
+  admin     // Adm
+}
+
+model Invite {
+  id        Int       @id @default(autoincrement())
+  email     String
+  role      TypeUsers
+  token     String    @unique
+  expiresAt DateTime
+  used      Boolean   @default(false)
+  createdAt DateTime  @default(now())
+}
+
+model Challenge {
+  id          String   @id @default(uuid())
+  nome        String
+  tema        String
+  descricao   String
+  privacidade Privacidade
+  dataInicio  DateTime
+  dataFim     DateTime
+  status      StatusDesafio @default(ATIVO)
+  ideias      Idea[]
+  stages      Stage[]
+}
+
+enum Privacidade {
+  PUBLICO
+  PRIVADO
+}
+
+enum StatusDesafio {
+  RASCUNHO
+  ATIVO
+  ENCERRADO
+}
+
+model Idea {
+  id          String   @id @default(uuid())
+  titulo      String
+  descricao   String
+  criadoEm    DateTime @default(now())
+  autor       User     @relation(fields: [autorId], references: [id])
+  autorId     String
+  challenge   Challenge @relation(fields: [challengeId], references: [id])
+  challengeId String
+  stage       Stage?   @relation(fields: [stageId], references: [id])
+  stageId     String?
+  comentarios Comment[]
+  votos       Vote[]
+}
+
+model Comment {
+  id        String   @id @default(uuid())
+  conteudo  String
+  criadoEm  DateTime @default(now())
+  autor     User     @relation(fields: [autorId], references: [id])
+  autorId   String
+  idea      Idea     @relation(fields: [ideaId], references: [id])
+  ideaId    String
+}
+
+model Vote {
+  id      String   @id @default(uuid())
+  valor   Int      // +1 ou -1
+  autor   User     @relation(fields: [autorId], references: [id])
+  autorId String
+  idea    Idea     @relation(fields: [ideaId], references: [id])
+  ideaId  String
+}
+
+model Stage {
+  id          String     @id @default(uuid())
+  nome        String
+  ordem       Int
+  challenge   Challenge  @relation(fields: [challengeId], references: [id])
+  challengeId String
+  ideias      Idea[]
 }
