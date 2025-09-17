@@ -14,15 +14,24 @@ async function bootstrap() {
     .setTitle('Plataforma de Inovação Aberta Corporativa')
     .setDescription(`Plataforma multiempresa para gestão de desafios, ideias e startups. `)
     .setVersion('1.0')
-    .addBearerAuth() // habilita JWT no header
+    .addBearerAuth(
+    {
+      type: 'http',
+      scheme: 'bearer',
+      bearerFormat: 'JWT',
+      name: 'Authorization',
+      in: 'header',
+    },
+    'JWT-auth', // nome do security scheme
+  )
     .build();
 
-  const document = SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup('api/docs', app, document);
+const document = SwaggerModule.createDocument(app, config);
+SwaggerModule.setup('api/docs', app, document);
 
-  await app.listen(door);
-  logger.log(`🚀 Aplicação rodando na porta http://localhost:${door}`);
-  logger.log(`📚 Swagger disponível em http://localhost:${door}/api/docs`);
+await app.listen(door);
+logger.log(`🚀 Aplicação rodando na porta http://localhost:${door}`);
+logger.log(`📚 Swagger disponível em http://localhost:${door}/api/docs`);
 }
 
 bootstrap();

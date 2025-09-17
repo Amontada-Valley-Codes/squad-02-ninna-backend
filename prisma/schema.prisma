@@ -50,6 +50,16 @@ enum TypeUsers {
   admin     // Adm
 }
 
+model Invite {
+  id        Int       @id @default(autoincrement())
+  email     String
+  role      TypeUsers
+  token     String    @unique
+  expiresAt DateTime
+  used      Boolean   @default(false)
+  createdAt DateTime  @default(now())
+}
+
 model Challenge {
   id          String   @id @default(uuid())
   nome        String
