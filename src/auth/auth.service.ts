@@ -12,7 +12,7 @@ import { MailService } from 'src/mail/mail.service';
 
 @Injectable()
 export class AuthService {
-  constructor(private jwt: JwtService, private prisma: PrismaService, private mailService: MailService) {}
+  constructor(private jwt: JwtService, private prisma: PrismaService, private mailService: MailService) { }
 
   async validateUser(email: string, password: string) {
     const user = await this.prisma.user.findUnique({ where: { email } });
@@ -52,7 +52,7 @@ export class AuthService {
   async createInvite(dto: InviteDto) {
     const token = randomUUID();
     const expiresAt = new Date();
-    expiresAt.setDate(expiresAt.getDate() + 7); 
+    expiresAt.setDate(expiresAt.getDate() + 7);
 
     const invite = await this.prisma.invite.create({
       data: {

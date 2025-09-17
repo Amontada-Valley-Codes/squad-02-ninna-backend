@@ -1,14 +1,57 @@
-/*
-  Warnings:
+-- CreateEnum
+CREATE TYPE "public"."Maturity" AS ENUM ('IDEATION', 'OPERATION', 'TRACTION', 'SCALE');
 
-  - A unique constraint covering the columns `[email]` on the table `User` will be added. If there are existing duplicate values, this will fail.
+-- CreateEnum
+CREATE TYPE "public"."TypeUsers" AS ENUM ('common', 'evaluator', 'manager', 'admin');
 
-*/
 -- CreateEnum
 CREATE TYPE "public"."Privacidade" AS ENUM ('PUBLICO', 'PRIVADO');
 
 -- CreateEnum
 CREATE TYPE "public"."StatusDesafio" AS ENUM ('RASCUNHO', 'ATIVO', 'ENCERRADO');
+
+-- CreateTable
+CREATE TABLE "public"."Startup" (
+    "id" TEXT NOT NULL,
+    "name" TEXT NOT NULL,
+    "cnpj" TEXT NOT NULL,
+    "segment" TEXT NOT NULL,
+    "problem" TEXT[],
+    "technologies" TEXT[],
+    "maturity" "public"."Maturity" NOT NULL,
+    "location" TEXT NOT NULL,
+    "founders" TEXT[],
+    "pitch" TEXT NOT NULL,
+    "links" TEXT[],
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "Startup_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "public"."User" (
+    "id" TEXT NOT NULL,
+    "name" TEXT NOT NULL,
+    "email" TEXT NOT NULL,
+    "password" TEXT NOT NULL,
+    "typeUser" "public"."TypeUsers" NOT NULL,
+
+    CONSTRAINT "User_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "public"."Invite" (
+    "id" SERIAL NOT NULL,
+    "email" TEXT NOT NULL,
+    "role" "public"."TypeUsers" NOT NULL,
+    "token" TEXT NOT NULL,
+    "expiresAt" TIMESTAMP(3) NOT NULL,
+    "used" BOOLEAN NOT NULL DEFAULT false,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "Invite_pkey" PRIMARY KEY ("id")
+);
 
 -- CreateTable
 CREATE TABLE "public"."Challenge" (
@@ -69,7 +112,13 @@ CREATE TABLE "public"."Stage" (
 );
 
 -- CreateIndex
+CREATE UNIQUE INDEX "Startup_cnpj_key" ON "public"."Startup"("cnpj");
+
+-- CreateIndex
 CREATE UNIQUE INDEX "User_email_key" ON "public"."User"("email");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "Invite_token_key" ON "public"."Invite"("token");
 
 -- AddForeignKey
 ALTER TABLE "public"."Idea" ADD CONSTRAINT "Idea_autorId_fkey" FOREIGN KEY ("autorId") REFERENCES "public"."User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
