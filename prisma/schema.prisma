@@ -7,122 +7,201 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model Startup {
-  id           String   @id @default(uuid())
-  name         String // nome
-  cnpj         String   @unique
-  segment      String // segmento
-  problem      String[] // problema
-  technologies String[] // tecnologias
-  maturity     Maturity // maturidade
-  location     String // localização
-  founders     String[] // fundadores 
-  pitch        String
-  links        String[] // pode ser site, LinkedIn, Instagram, etc.
+// ----------------------------
+// COMPANY & USERS (Empresa e Usuários)
+// ----------------------------
+model Company { // Empresa
+  id          String    @id @default(uuid())       // ID único da empresa, gerado automaticamente como UUID
+  name        String                               // Nome da empresa
+  cnpj        String    @unique                    // CNPJ da empresa, deve ser único
+  description String?                              // Descrição opcional da empresa
+  createdAt   DateTime  @default(now())            // Data de criação do registro, padrão: agora
+  updatedAt   DateTime  @updatedAt                 // Data da última atualização do registro, atualizada automaticamente
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  users       User[]                               // Relação 1:N com usuários da empresa
+  challenges  Challenge[]                          // Relação 1:N com desafios criados pela empresa
+  comments    Comment[]                            // Relação 1:N com comentários feitos na empresa
+  votes       ChallengeVote[]                      // Relação 1:N com votos em desafios da empresa
 }
 
-enum Maturity {
-  IDEATION   // ideação
-  OPERATION  // operação
-  TRACTION   // tração
-  SCALE      // escala
+model User { // Usuário
+  id          String      @id @default(uuid())     // ID único do usuário, gerado como UUID
+  companyId   String                               // FK para a empresa à qual o usuário pertence
+  name        String                               // Nome do usuário
+  email       String      @unique                  // Email do usuário, deve ser único
+  password    String                               // Senha do usuário, deve ser armazenada como hash
+  role        UserRole                             // Papel do usuário (Comum, Avaliador, Gestor, Admin)
+  createdAt   DateTime    @default(now())          // Data de criação do usuário
+  updatedAt   DateTime    @updatedAt               // Data da última atualização do usuário
+
+  company     Company     @relation(fields: [companyId], references: [id]) // Relacionamento N:1 com a empresa
+  challenges  Challenge[]                           // Desafios criados pelo usuário
+  comments    Comment[]                             // Comentários feitos pelo usuário
+  votes       ChallengeVote[]                       // Votos do usuário em desafios
 }
 
-model User {
-  id       String   @id @default(uuid())
-  name     String
-  email    String   @unique
-  password String
-  typeUser TypeUsers
-
-  ideias      Idea[]
-  comentarios Comment[]
-  votos       Vote[]
+enum UserRole { // Papéis de usuários
+  Common       // Usuário comum
+  Evaluator    // Avaliador de desafios
+  Manager      // Gestor da empresa
+  Admin        // Administrador do sistema
 }
 
-enum TypeUsers {
-  common    // Comum
-  evaluator // Avaliador 
-  manager   // Gestor
-  admin     // Adm
+// ----------------------------
+// CHALLENGES & FUNNEL (Desafios e Funil de Inovação)
+// ----------------------------
+model Challenge { // Desafio
+  id          String       @id @default(uuid())     // ID único do desafio
+  companyId   String                                // FK da empresa que criou o desafio
+  userId      String                                // FK do usuário que criou o desafio
+  name        String                                // Nome do desafio
+  theme       String?                               // Tema ou área do desafio (opcional)
+  description String                                // Descrição detalhada do desafio
+  startDate   DateTime                              // Data de início do desafio
+  endDate     DateTime                              // Data de término do desafio
+  visibility  Visibility   @default(Internal)       // Visibilidade do desafio (Público ou Interno), padrão: Interno
+  status      FunnelStage  @default(IdeaGeneration) // Etapa atual do funil de inovação, padrão: Geração de Ideias
+  createdAt   DateTime     @default(now())          // Data de criação do desafio
+  updatedAt   DateTime     @updatedAt               // Data da última atualização do desafio
+
+  company     Company      @relation(fields: [companyId], references: [id]) // Relacionamento N:1 com empresa
+  creator     User         @relation(fields: [userId], references: [id])    // Relacionamento N:1 com usuário criador
+  comments    Comment[]                                              // Comentários associados ao desafio
+  votes       ChallengeVote[]                                        // Votos associados ao desafio
+  connections ChallengeStartupConnection[]                            // Conexões do desafio com startups
 }
 
-model Invite {
-  id        Int       @id @default(autoincrement())
-  email     String
-  role      TypeUsers
-  token     String    @unique
-  expiresAt DateTime
-  used      Boolean   @default(false)
-  createdAt DateTime  @default(now())
+enum Visibility { // Visibilidade do desafio
+  Public     // Desafio público, visível para todos
+  Internal   // Desafio interno, visível apenas para usuários da empresa
 }
 
-model Challenge {
-  id          String   @id @default(uuid())
-  nome        String
-  tema        String
-  descricao   String
-  privacidade Privacidade
-  dataInicio  DateTime
-  dataFim     DateTime
-  status      StatusDesafio @default(ATIVO)
-  ideias      Idea[]
-  stages      Stage[]
+enum FunnelStage { // Etapas do funil de inovação
+  IdeaGeneration    // Geração de ideias
+  PreScreening      // Pré-triagem
+  Ideation          // Ideação
+  DetailedScreening // Triagem detalhada
+  Experimentation   // Experimentação ou POC
 }
 
-enum Privacidade {
-  PUBLICO
-  PRIVADO
+// ----------------------------
+// COMMENTS & VOTES (Comentários e Votos)
+// ----------------------------
+model Comment { // Comentário
+  id          String    @id @default(uuid())        // ID único do comentário
+  challengeId String                                // FK do desafio associado
+  userId      String                                // FK do usuário que fez o comentário
+  companyId   String                                // FK da empresa à qual pertence o comentário
+  text        String                                // Texto do comentário
+  createdAt   DateTime  @default(now())             // Data de criação do comentário
+  updatedAt   DateTime  @updatedAt                  // Data da última atualização do comentário
+
+  challenge   Challenge @relation(fields: [challengeId], references: [id]) // Relacionamento N:1 com desafio
+  user        User      @relation(fields: [userId], references: [id])      // Relacionamento N:1 com usuário
+  company     Company   @relation(fields: [companyId], references: [id])   // Relacionamento N:1 com empresa
 }
 
-enum StatusDesafio {
-  RASCUNHO
-  ATIVO
-  ENCERRADO
+model ChallengeVote { // Voto em desafio
+  id          String    @id @default(uuid())        // ID único do voto
+  challengeId String                                // FK do desafio
+  userId      String                                // FK do usuário que votou
+  companyId   String                                // FK da empresa
+  createdAt   DateTime  @default(now())             // Data de criação do voto
+  updatedAt   DateTime  @updatedAt                  // Data da última atualização do voto
+
+  challenge   Challenge @relation(fields: [challengeId], references: [id]) // Relacionamento N:1 com desafio
+  user        User      @relation(fields: [userId], references: [id])      // Relacionamento N:1 com usuário
+  company     Company   @relation(fields: [companyId], references: [id])   // Relacionamento N:1 com empresa
+
+  @@unique([challengeId, userId]) // Garante que um usuário não vote duas vezes no mesmo desafio
 }
 
-model Idea {
-  id          String   @id @default(uuid())
-  titulo      String
-  descricao   String
-  criadoEm    DateTime @default(now())
-  autor       User     @relation(fields: [autorId], references: [id])
-  autorId     String
-  challenge   Challenge @relation(fields: [challengeId], references: [id])
-  challengeId String
-  stage       Stage?   @relation(fields: [stageId], references: [id])
-  stageId     String?
-  comentarios Comment[]
-  votos       Vote[]
+// ----------------------------
+// STARTUPS & CONNECTIONS (Startups e Conexões)
+// ----------------------------
+model Startup { // Startup
+  id          String         @id @default(uuid())   // ID único da startup
+  name        String                                // Nome da startup
+  cnpj        String?        @unique                // CNPJ da startup (opcional e único)
+  segment     Segment[]                               // Segmentos de atuação
+  technologies Technology[]                         // Tecnologias utilizadas
+  problems    String?                               // Problemas que a startup resolve
+  stage       StartupStage                          // Estágio atual da startup
+  location    String?                               // Localização (opcional)
+  founders    String?                               // Fundadores (opcional)
+  pitch       String?                               // Pitch da startup (opcional)
+  links       String?                               // Links úteis (site, redes sociais)
+  createdAt   DateTime       @default(now())        // Data de criação
+  updatedAt   DateTime       @updatedAt             // Data da última atualização
+
+  connections ChallengeStartupConnection[]          // Conexões com desafios
 }
 
-model Comment {
-  id        String   @id @default(uuid())
-  conteudo  String
-  criadoEm  DateTime @default(now())
-  autor     User     @relation(fields: [autorId], references: [id])
-  autorId   String
-  idea      Idea     @relation(fields: [ideaId], references: [id])
-  ideaId    String
+enum StartupStage {  // Estágio da startup
+  Ideation           // Ideação
+  Operation          // Operação
+  Traction           // Tração
+  Scale              // Escala
 }
 
-model Vote {
-  id      String   @id @default(uuid())
-  valor   Int      // +1 ou -1
-  autor   User     @relation(fields: [autorId], references: [id])
-  autorId String
-  idea    Idea     @relation(fields: [ideaId], references: [id])
-  ideaId  String
+enum Segment { // Segmentos de atuação
+  FINTECH
+  HEALTH
+  EDUCATION
+  AGRITECH
+  INDUSTRY
+  ENERGY
+  RETAIL
+  MARKETING
+  LEGAL
+  HR
+  REAL_ESTATE
+  TRANSPORT
+  ENVIRONMENT
+  CYBERSECURITY
+  AI
+  OTHER
 }
 
-model Stage {
-  id          String     @id @default(uuid())
-  nome        String
-  ordem       Int
-  challenge   Challenge  @relation(fields: [challengeId], references: [id])
-  challengeId String
-  ideias      Idea[]
+enum Technology { // Tecnologias utilizadas
+  AI
+  MACHINE_LEARNING
+  BIG_DATA
+  BLOCKCHAIN
+  CLOUD
+  IOT
+  VR_AR
+  ROBOTICS
+  BIOTECH
+  FINTECH_SOLUTIONS
+  ECOMMERCE
+  CYBERSECURITY
+  SAAS
+  MOBILE
+  WEB3
+  AUTOMATION
+  ANALYTICS
+  GREEN_TECH
+  EDGE_COMPUTING
+  OTHER
 }
+
+model ChallengeStartupConnection {                  // Conexão entre desafio e startup
+  id          String        @id @default(uuid())    // ID único da conexão
+  challengeId String                                // FK do desafio
+  startupId   String                                // FK da startup
+  status      ConnectionStatus @default(Match)      // Status da conexão (Match, Interest, POCInvitation, Connected)
+  createdAt   DateTime      @default(now())         // Data de criação da conexão
+  updatedAt   DateTime      @updatedAt              // Data da última atualização da conexão
+
+  challenge   Challenge @relation(fields: [challengeId], references: [id]) // Relacionamento N:1 com desafio
+  startup     Startup   @relation(fields: [startupId], references: [id])   // Relacionamento N:1 com startup
+}
+
+enum ConnectionStatus { // Status da conexão entre desafio e startup
+  Match           // Match confirmado
+  Interest        // Interesse demonstrado
+  POCInvitation   // Convite para POC (Prova de Conceito)
+  Connected       // Conectado formalmente
+}
+
