@@ -3,32 +3,68 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "postgresql" // ou "mysql" / "sqlite"
   url      = env("DATABASE_URL")
 }
 
+//////////////////////////
+// Multiempresa
+//////////////////////////
+
+enum UserRole {
+  COMUM
+  AVALIADOR
+  GESTOR
+  ADMIN
+}
+
+model Empresa {
+  id        Int      @id @default(autoincrement())
+  nome      String
+  slug      String   @unique
+  usuarios  Usuario[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Usuario {
+  id         Int      @id @default(autoincrement())
+  nome       String
+  email      String   @unique
+  senhaHash  String
+  role       UserRole @default(COMUM)
+  empresaId  Int
+  empresa    Empresa  @relation(fields: [empresaId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+//////////////////////////
+// Startups / Ideias / Desafios
+//////////////////////////
+
 model Startup {
   id           String   @id @default(uuid())
-  name         String // nome
+  name         String
   cnpj         String   @unique
-  sector       String // segmento
-  problem      String // problema
-  technologies String[] // tecnologias
-  maturity     Maturity // maturidade
-  location     String // localização
-  founders     String[] // fundadores 
+  sector       String
+  problem      String
+  technologies String[]
+  maturity     Maturity
+  location     String
+  founders     String[]
   pitch        String
-  links        String[] // pode ser site, LinkedIn, Instagram, etc.
+  links        String[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
 
 enum Maturity {
-  IDEATION   // ideação
-  OPERATION  // operação
-  TRACTION   // tração
-  SCALE      // escala
+  IDEATION
+  OPERATION
+  TRACTION
+  SCALE
 }
 
 model User {
@@ -44,10 +80,10 @@ model User {
 }
 
 enum TypeUsers {
-  common    // Comum
-  evaluator // Avaliador 
-  manager   // Gestor
-  admin     // Adm
+  common
+  evaluator
+  manager
+  admin
 }
 
 model Invite {
@@ -111,7 +147,7 @@ model Comment {
 
 model Vote {
   id      String   @id @default(uuid())
-  valor   Int      // +1 ou -1
+  valor   Int
   autor   User     @relation(fields: [autorId], references: [id])
   autorId String
   idea    Idea     @relation(fields: [ideaId], references: [id])
