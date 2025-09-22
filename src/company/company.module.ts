@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
-import { EmpresaService } from './empresas.service';
-import { EmpresaController } from './empresas.controller';
+import { EmpresaService } from './company.service';
+import { EmpresaController } from './company.controller';
 import { PrismaService } from '../prisma/prisma.service';
 import { JwtAuthGuard } from '../auth/jwt.guard';
 import { RolesGuard } from '../auth/roles.guard';

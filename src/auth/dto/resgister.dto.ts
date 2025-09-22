@@ -1,24 +1,31 @@
 import { IsEmail, IsEnum, IsString, MinLength } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
-import { TypeUsers } from '@prisma/client';
+import { UserRole } from '@prisma/client';
 
 export class RegisterDto {
   @ApiProperty({
-    description: 'User name',
+    description: 'ID da empresa à qual o usuário pertence',
+    example: '7f80289d-658d-4a91-9de7-82e91fff8fce'
+  })
+  @IsString()
+  companyId: string;
+
+  @ApiProperty({
+    description: 'Nome do usuário',
     example: 'Joaquim Lima'
   })
   @IsString()
   name: string;
 
   @ApiProperty({
-    description: 'User email address',
+    description: 'Email do usuário',
     example: 'joaquim@gmail.com'
   })
   @IsEmail()
   email: string;
 
   @ApiProperty({
-    description: 'User password',
+    description: 'Senha do usuário (mínimo 6 caracteres)',
     minLength: 6,
     example: 'password123'
   })
@@ -27,10 +34,10 @@ export class RegisterDto {
   password: string;
 
   @ApiProperty({
-    description: 'Type of user',
-    enum: TypeUsers,        // enum do Prisma
-    example: TypeUsers.common // valor de exemplo
+    description: 'Papel do usuário',
+    enum: UserRole,
+    example: UserRole.Common
   })
-  @IsEnum(TypeUsers)       
-  typeUser: TypeUsers; 
+  @IsEnum(UserRole)
+  role: UserRole;
 }
