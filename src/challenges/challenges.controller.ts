@@ -1,9 +1,10 @@
-import { Controller, Post, Body, Get, Param, Put, Delete } from '@nestjs/common';
+import { Controller, Post, Body, Get, Param, Put, Delete, Query } from '@nestjs/common';
 import { ChallengesService } from './challenges.service';
 import { CreateChallengeDto } from './dto/create-challenge.dto';
 import { UpdateChallengeDto } from './dto/update-challenge.dto';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiBody, ApiQuery } from '@nestjs/swagger';
 import { ChallengeResponseDto } from './dto/challenge-response.dto';
+import { FunnelStage } from '@prisma/client';
 
 @ApiTags('challenges')
 @Controller('challenges')
@@ -15,13 +16,25 @@ export class ChallengesController {
   @ApiBody({ type: CreateChallengeDto })
   @ApiResponse({ status: 201, description: 'Desafio criado com sucesso!', type: ChallengeResponseDto })
   @ApiResponse({ status: 400, description: "Dados inválidos!" })
-  create(@Body() dto: CreateChallengeDto) {
-    return this.svc.create(dto);
+  create(
+    @Body() dto: CreateChallengeDto,
+    @Query('companyId') companyId: string, // ID da empresa
+    @Query('userId') userId: string        // ID do usuário que está criando
+  ) {
+    return this.svc.create(dto, companyId, userId);
+  }
+
+  @Get('status')
+  @ApiOperation({ summary: 'Listar todos os desafios' })
+  @ApiQuery({ name: 'status', required: false, enum: FunnelStage })
+  @ApiResponse({ status: 200, description: 'Lista de desafios', type: [ChallengeResponseDto] })
+  @ApiResponse({ status: 404, description: "Nenhum desafio encontrado." })
+  AllStatus(@Query('status') status?: string) {
+    return this.svc.AllStatus(status);
   }
 
   @Get()
   @ApiOperation({ summary: 'Listar todos os desafios' })
-  @ApiQuery({ name: 'status', required: false, enum: ['RASCUNHO', 'ATIVO', 'ENCERRADO'] })
   @ApiResponse({ status: 200, description: 'Lista de desafios', type: [ChallengeResponseDto] })
   @ApiResponse({ status: 404, description: "Nenhum desafio encontrado." })
   findAll() {
