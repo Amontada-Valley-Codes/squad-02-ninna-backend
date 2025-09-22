@@ -1,42 +1,52 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateChallengeDto } from './dto/create-challenge.dto';
 
 @Injectable()
 export class ChallengesService {
-  constructor(private prisma: PrismaService) {}
+  constructor(private prisma: PrismaService) { }
 
-  create(dto: CreateChallengeDto) {
+  create(dto: CreateChallengeDto, companyId: string, userId: string) {
     return this.prisma.challenge.create({
       data: {
-        nome: dto.nome,
-        tema: dto.tema,
-        descricao: dto.descricao,
-        privacidade: dto.privacidade,
-        dataInicio: new Date(dto.dataInicio),
-        dataFim: new Date(dto.dataFim),
-        status: dto.status ?? 'ATIVO',
+        name: dto.name,
+        theme: dto.theme,
+        description: dto.description,
+        startDate: new Date(dto.startDate),
+        endDate: new Date(dto.endDate),
+        visibility: dto.visibility ?? 'Internal',
+        status: dto.status ?? 'IdeaGeneration',
+        companyId,
+        userId,
       },
     });
   }
 
   findAll() {
     return this.prisma.challenge.findMany({
-    orderBy: { nome: 'asc' },
-    })
+      orderBy: { name: 'asc' },
+    });
   }
+
+  AllStatus(status) {
+    return this.prisma.challenge.findMany({
+      where: { status },
+      orderBy: { name: 'asc' },
+    });
+  }
+
 
   findOne(id: string) {
     return this.prisma.challenge.findUnique({
       where: { id },
-      include: { stages: { orderBy: { ordem: 'asc' } }, ideias: true },
+      include: { comments: true, votes: true },
     });
   }
 
   update(id: string, data: Partial<CreateChallengeDto>) {
     const payload: any = { ...data };
-    if (payload.dataInicio) payload.dataInicio = new Date(payload.dataInicio);
-    if (payload.dataFim) payload.dataFim = new Date(payload.dataFim);
+    if (payload.startDate) payload.startDate = new Date(payload.startDate);
+    if (payload.endDate) payload.endDate = new Date(payload.endDate);
     return this.prisma.challenge.update({ where: { id }, data: payload });
   }
 
