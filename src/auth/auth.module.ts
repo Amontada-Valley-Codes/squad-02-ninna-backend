@@ -3,7 +3,7 @@ import { AuthService } from './auth.service';
 import { AuthController } from './auth.controller';
 import { PrismaService } from '../prisma/prisma.service';
 import { JwtModule } from '@nestjs/jwt';
-import { JwtStrategy } from './jwt.strategy';
+// import { JwtStrategy } from './jwt.strategy';
 import { MailService } from 'src/mail/mail.service';
 
 
@@ -14,7 +14,7 @@ import { MailService } from 'src/mail/mail.service';
       signOptions: {expiresIn: '1d'}
     })
   ],
-  providers: [AuthService, PrismaService, JwtStrategy, MailService ],
+  providers: [AuthService, PrismaService, MailService ], //JwtStrategy
   controllers: [AuthController]
 })
 export class AuthModule {}
