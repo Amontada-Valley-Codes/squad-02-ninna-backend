@@ -2,11 +2,7 @@ import { BadRequestException, ConflictException, Injectable, UnauthorizedExcepti
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../prisma/prisma.service';
-import { LoginDto } from './dto/login.dto';
-import { RegisterDto } from './dto/resgister.dto';
-import { RegisterInviteDto } from './dto/invite-register.dto';
 import { randomUUID } from 'crypto';
-import { InviteDto } from './dto/inivite.dto';
 import { MailService } from 'src/mail/mail.service';
 
 @Injectable()
@@ -17,7 +13,7 @@ export class AuthService {
     private mailService: MailService
   ) { }
 
-  async validateUser(email: string, password: string) {
+  async validateUser(email, password) {
     const user = await this.prisma.user.findUnique({ where: { email } });
     if (!user) throw new UnauthorizedException('Credenciais inválidas');
     if (!user.password) throw new UnauthorizedException('Usuário não possui senha definida');
@@ -28,13 +24,18 @@ export class AuthService {
     return user;
   }
 
-  async login(dto: LoginDto) {
+  async login(dto) {
     const user = await this.validateUser(dto.email, dto.password);
-    const payload = { sub: user.id, email: user.email };
+    const payload = {
+      sub: user.id,
+      email: user.email,
+      role: user.role,
+      companyId: user.companyId
+    };
     return { access_token: this.jwt.sign(payload) };
   }
 
-  async register(dto: RegisterDto) {
+  async register(dto) {
     const userExists = await this.prisma.user.findUnique({ where: { email: dto.email } });
     if (userExists) throw new ConflictException('Email já está em uso');
 
@@ -51,7 +52,7 @@ export class AuthService {
     });
   }
 
-  async createInvite(dto: InviteDto) {
+  async createInvite(dto, companyId) {
     const token = randomUUID();
     const expiresAt = new Date();
     expiresAt.setDate(expiresAt.getDate() + 7);
@@ -60,7 +61,7 @@ export class AuthService {
       data: {
         email: dto.email,
         role: dto.role,
-        companyId: dto.companyId,
+        companyId,
         token,
         expiresAt,
       },
@@ -73,7 +74,7 @@ export class AuthService {
   }
 
 
-  async registerViaInvite(dto: RegisterInviteDto) {
+  async registerViaInvite(dto) {
     const invite = await this.prisma.invite.findUnique({ where: { token: dto.token } });
 
     if (!invite) throw new BadRequestException('Convite inválido');
@@ -86,8 +87,8 @@ export class AuthService {
         name: dto.name,
         email: invite.email,
         password: hashedPassword,
-        role: invite.role,          
-        companyId: invite.companyId 
+        role: invite.role,
+        companyId: invite.companyId
       },
       select: { id: true, name: true, email: true, role: true, companyId: true },
     });
