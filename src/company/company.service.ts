@@ -1,13 +1,23 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import * as bcrypt from 'bcrypt';
 
 @Injectable()
 export class EmpresaService {
-  constructor(private prisma: PrismaService) {}
+  constructor(private prisma: PrismaService) { }
 
-  create(data) {
-    return this.prisma.company.create({ data });
+  async create(data) {
+    const foundCNPJ = await this.prisma.company.findUnique({
+      where: { cnpj: data.cnpj },
+    });
+
+    if (!foundCNPJ) {
+      return this.prisma.company.create({ data });
+    } else {
+      throw new ConflictException('Empresa já cadastrada');
+    }
   }
+
 
   findAll() {
     return this.prisma.company.findMany();
@@ -27,5 +37,32 @@ export class EmpresaService {
   async remove(id) {
     await this.findOne(id);
     return this.prisma.company.delete({ where: { id } });
+  }
+
+  async createCompanyWithManager(adminId: string, dto: any) {
+    // Verifica se quem chamou é Admin
+    const admin = await this.prisma.user.findUnique({ where: { id: adminId } });
+    if (!admin || admin.role !== 'Admin') {
+      throw new ForbiddenException('Somente o Admin global pode criar empresas');
+    }
+
+    const passwordHash = await bcrypt.hash(dto.managerPassword, 10);
+
+    return this.prisma.company.create({
+      data: {
+        name: dto.name,
+        cnpj: dto.cnpj,
+        description: dto.description,
+        users: {
+          create: {
+            name: dto.managerName,
+            email: dto.managerEmail,
+            password: passwordHash,
+            role: 'Manager',
+          },
+        },
+      },
+      include: { users: true },
+    });
   }
 }
