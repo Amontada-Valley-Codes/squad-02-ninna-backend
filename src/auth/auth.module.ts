@@ -3,18 +3,17 @@ import { AuthService } from './auth.service';
 import { AuthController } from './auth.controller';
 import { PrismaService } from '../prisma/prisma.service';
 import { JwtModule } from '@nestjs/jwt';
-// import { JwtStrategy } from './jwt.strategy';
 import { MailService } from 'src/mail/mail.service';
 
 
 @Module({
   imports: [
     JwtModule.register({
-      secret: 'jwt_secret',
-      signOptions: {expiresIn: '1d'}
+      secret: process.env.JWT_SECRET,
+      signOptions: {expiresIn: process.env.JWT_EXPIRES_IN}
     })
   ],
-  providers: [AuthService, PrismaService, MailService ], //JwtStrategy
+  providers: [AuthService, PrismaService, MailService ],
   controllers: [AuthController]
 })
 export class AuthModule {}

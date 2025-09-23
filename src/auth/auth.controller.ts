@@ -14,6 +14,7 @@ import {
 import { RegisterResponseDto } from './dto/Register-response.dto';
 import { InviteDto } from './dto/inivite.dto';
 import { RegisterInviteDto } from './dto/invite-register.dto';
+import { Auth, User } from './guard/auth.decorator';
 
 @ApiTags('auth')
 @Controller('auth')
@@ -36,12 +37,13 @@ export class AuthController {
     return this.authService.register(dto);
   }
 
+  @Auth('Admin', 'Manager')
   @Post('invite')
   @ApiBody({ type: InviteDto })
   @ApiCreatedResponse({ description: 'Convite enviado com sucesso' })
   @ApiBadRequestResponse({ description: 'Dados inválidos' })
-  async invite(@Body() body: InviteDto) {
-    return this.authService.createInvite(body);
+  async invite(@Body() body: InviteDto, @User('companyId') companyId: string) {
+    return this.authService.createInvite(body, companyId);
   }
 
   @Post('register/invite')
