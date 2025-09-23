@@ -100,4 +100,39 @@ export class AuthService {
 
     return { message: 'Usuário cadastrado com sucesso', userId: user.id };
   }
+
+
+  async seedAdmin() {
+    const senhaAdmin = process.env.ADMIN_PASSWORD
+    if (!senhaAdmin) throw new Error('senha não cadastrada nas variaveis')
+
+    const nome_admin = process.env.ADMIN_NAME
+    if (!nome_admin) throw new Error('nome não cadastrada nas variaveis')
+
+    const email_admin = process.env.ADMIN_EMAIL
+    if (!email_admin) throw new Error('email não cadastrada nas variaveis')
+
+    const passwordHash = await bcrypt.hash(senhaAdmin, 10);
+
+    await this.prisma.user.upsert({
+      where: { email: 'admin@system.com' },
+      update: {},
+      create: {
+        name: nome_admin,
+        email: email_admin,
+        password: passwordHash,
+        role: 'Admin',
+        companyId: null,
+      },
+    });
+
+    console.log('Admin global criado com sucesso!');
+  }
+
+  async onModuleInit() {
+    await this.seedAdmin();
+  }
+
 }
+
+

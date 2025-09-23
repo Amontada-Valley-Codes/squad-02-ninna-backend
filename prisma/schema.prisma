@@ -27,7 +27,7 @@ model Company {
 
 model User {
   id        String   @id @default(uuid()) // ID único do usuário, gerado como UUID
-  companyId String // FK para a empresa à qual o usuário pertence
+  companyId String? // FK para a empresa à qual o usuário pertence
   name      String // Nome do usuário
   email     String   @unique // Email do usuário, deve ser único
   password  String // Senha do usuário, deve ser armazenada como hash
@@ -35,7 +35,7 @@ model User {
   createdAt DateTime @default(now()) // Data de criação do usuário
   updatedAt DateTime @updatedAt // Data da última atualização do usuário
 
-  company    Company         @relation(fields: [companyId], references: [id]) // Relacionamento N:1 com a empresa
+  company    Company?         @relation(fields: [companyId], references: [id], onDelete: Cascade) // Relacionamento N:1 com a empresa
   challenges Challenge[] // Desafios criados pelo usuário
   comments   Comment[] // Comentários feitos pelo usuário
   votes      ChallengeVote[] // Votos do usuário em desafios
@@ -137,7 +137,7 @@ model ChallengeVote {
 model Startup {
   id           String       @id @default(uuid()) // ID único da startup
   name         String // Nome da startup
-  cnpj         String      @unique // CNPJ da startup 
+  cnpj         String       @unique // CNPJ da startup 
   segment      Segment[] // Segmentos de atuação
   technologies Technology[] // Tecnologias utilizadas
   problems     String? // Problemas que a startup resolve
