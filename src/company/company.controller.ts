@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Put, Delete, Param, Body, Req } from '@nestjs/common';
+import { Controller, Get, Post, Put, Delete, Param, Body } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiBody } from '@nestjs/swagger';
 import { EmpresaService } from './company.service';
 import { CreateEmpresaDto } from './dto/create-empresa.dto';
@@ -9,17 +9,7 @@ import { CreateCompanyAndManagerDto } from './dto/create-company_and_manager.dto
 @ApiTags('company')
 @Controller('empresas')
 export class EmpresaController {
-  constructor(private readonly empresaService: EmpresaService) { }
-
-  // Criar nova empresa
-  // @Post()
-  // @Auth('Admin')
-  // @ApiOperation({ summary: 'Cria uma nova empresa' })
-  // @ApiBody({ type: CreateEmpresaDto })
-  // @ApiResponse({ status: 201, description: 'Empresa criada', type: CreateEmpresaDto })
-  // create(@Body() dto: CreateEmpresaDto) {
-  //   return this.empresaService.create(dto);
-  // }
+  constructor(private readonly empresaService: EmpresaService) {}
 
   // Listar todas as empresas
   @Get()
@@ -36,8 +26,8 @@ export class EmpresaController {
   @ApiOperation({ summary: 'Busca empresa por ID' })
   @ApiParam({ name: 'id', type: String })
   @ApiResponse({ status: 200, description: 'Empresa encontrada', type: CreateEmpresaDto })
-  findOne(@Param('id') id: string, @Req() req) {
-    if (req.user.role !== 'Admin' && req.user.companyId !== id) {
+  findOne(@Param('id') id: string, @User() user) {
+    if (user.role !== 'Admin' && user.companyId !== id) {
       throw new Error('Acesso negado');
     }
     return this.empresaService.findOne(id);
@@ -50,8 +40,8 @@ export class EmpresaController {
   @ApiParam({ name: 'id', type: String })
   @ApiBody({ type: UpdateEmpresaDto })
   @ApiResponse({ status: 200, description: 'Empresa atualizada', type: UpdateEmpresaDto })
-  update(@Param('id') id: string, @Body() dto: UpdateEmpresaDto, @Req() req) {
-    if (req.user.role !== 'Admin' && req.user.companyId !== id) {
+  update(@Param('id') id: string, @Body() dto: UpdateEmpresaDto, @User() user) {
+    if (user.role !== 'Admin' && user.companyId !== id) {
       throw new Error('Acesso negado');
     }
     return this.empresaService.update(id, dto);
@@ -63,13 +53,14 @@ export class EmpresaController {
   @ApiOperation({ summary: 'Deleta empresa pelo ID' })
   @ApiParam({ name: 'id', type: String })
   @ApiResponse({ status: 200, description: 'Empresa deletada' })
-  remove(@Param('id') id: string, @Req() req) {
-    if (req.user.role !== 'Admin' && req.user.companyId !== id) {
+  remove(@Param('id') id: string, @User() user) {
+    if (user.role !== 'Admin' && user.companyId !== id) {
       throw new Error('Acesso negado');
     }
     return this.empresaService.remove(id);
   }
 
+  // Criar empresa com gerente inicial
   @Post('with-manager')
   @Auth('Admin')
   @ApiOperation({ summary: 'Cria uma empresa com gerente inicial' })
@@ -79,9 +70,6 @@ export class EmpresaController {
     @Body() dto: CreateCompanyAndManagerDto,
     @User('sub') userId: string
   ) {
-    // req.user.id deve vir do AuthGuard/JWT
-    // console.log(dto);
-
     return this.empresaService.createCompanyWithManager(userId, dto);
   }
 }
