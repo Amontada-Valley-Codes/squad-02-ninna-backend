@@ -1,9 +1,9 @@
-import { Controller, Get, Post, Put, Delete, Param, Body, ParseIntPipe, UseGuards, Req } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiBody, ApiBearerAuth } from '@nestjs/swagger';
+import { Controller, Get, Post, Put, Delete, Param, Body, Req } from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiBody } from '@nestjs/swagger';
 import { EmpresaService } from './company.service';
 import { CreateEmpresaDto } from './dto/create-empresa.dto';
 import { UpdateEmpresaDto } from './dto/update-empresa.dto';
-import { Auth } from 'src/auth/guard/auth.decorator';
+import { Auth, User } from 'src/auth/guard/auth.decorator';
 import { CreateCompanyAndManagerDto } from './dto/create-company_and_manager.dto';
 
 @ApiTags('company')
@@ -75,10 +75,13 @@ export class EmpresaController {
   @ApiOperation({ summary: 'Cria uma empresa com gerente inicial' })
   @ApiResponse({ status: 201, description: 'Empresa criada com sucesso' })
   @ApiResponse({ status: 403, description: 'Somente Admin global pode criar empresas' })
-  async createCompany(@Body() dto: CreateCompanyAndManagerDto, @Req() req) {
+  async createCompany(
+    @Body() dto: CreateCompanyAndManagerDto,
+    @User('sub') userId: string
+  ) {
     // req.user.id deve vir do AuthGuard/JWT
     // console.log(dto);
-    
-    return this.empresaService.createCompanyWithManager(req.user.sub, dto);
+
+    return this.empresaService.createCompanyWithManager(userId, dto);
   }
 }
