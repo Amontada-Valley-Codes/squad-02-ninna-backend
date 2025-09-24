@@ -10,7 +10,13 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
   // 🔹 Pipes globais para validação e whitelist de DTOs
-  app.useGlobalPipes(new ValidationPipe({ whitelist: true }));
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true, // remove campos que não estão no DTO
+      forbidNonWhitelisted: true,
+      transform: true, // transforma body em DTO
+    })
+  );
 
   // 🔹 Configuração do Swagger
   const config = new DocumentBuilder()
