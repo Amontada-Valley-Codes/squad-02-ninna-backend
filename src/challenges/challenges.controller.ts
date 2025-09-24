@@ -5,6 +5,7 @@ import { UpdateChallengeDto } from './dto/update-challenge.dto';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiBody, ApiQuery } from '@nestjs/swagger';
 import { ChallengeResponseDto } from './dto/challenge-response.dto';
 import { FunnelStage } from '@prisma/client';
+import { Auth, User } from 'src/auth/guard/auth.decorator';
 
 @ApiTags('challenges')
 @Controller('challenges')
@@ -12,19 +13,21 @@ export class ChallengesController {
   constructor(private svc: ChallengesService) {}
 
   @Post()
+  @Auth('Common','Evaluator','Manager')
   @ApiOperation({ summary: 'Criar um novo desafio' })
   @ApiBody({ type: CreateChallengeDto })
   @ApiResponse({ status: 201, description: 'Desafio criado com sucesso!', type: ChallengeResponseDto })
   @ApiResponse({ status: 400, description: "Dados inválidos!" })
   create(
     @Body() dto: CreateChallengeDto,
-    @Query('companyId') companyId: string, // ID da empresa
-    @Query('userId') userId: string        // ID do usuário que está criando
+    @User('companyId') companyId: string, // ID da empresa
+    @User('sub') userId: string        // ID do usuário que está criando
   ) {
     return this.svc.create(dto, companyId, userId);
   }
 
   @Get('status')
+  @Auth('Common','Evaluator','Manager')
   @ApiOperation({ summary: 'Listar todos os desafios' })
   @ApiQuery({ name: 'status', required: false, enum: FunnelStage })
   @ApiResponse({ status: 200, description: 'Lista de desafios', type: [ChallengeResponseDto] })
@@ -34,6 +37,7 @@ export class ChallengesController {
   }
 
   @Get()
+  @Auth('Common','Evaluator','Manager')
   @ApiOperation({ summary: 'Listar todos os desafios' })
   @ApiResponse({ status: 200, description: 'Lista de desafios', type: [ChallengeResponseDto] })
   @ApiResponse({ status: 404, description: "Nenhum desafio encontrado." })
@@ -42,6 +46,7 @@ export class ChallengesController {
   }
 
   @Get(':id')
+  @Auth('Common','Evaluator','Manager')
   @ApiOperation({ summary: 'Obter um desafio por ID' })
   @ApiParam({ name: 'id', type: String, description: 'ID do desafio' })
   @ApiResponse({ status: 200, description: 'Desafio encontrado!', type: ChallengeResponseDto })
@@ -51,6 +56,7 @@ export class ChallengesController {
   }
 
   @Put(':id')
+  @Auth('Common','Evaluator','Manager')
   @ApiOperation({ summary: 'Atualizar um desafio por ID' })
   @ApiParam({ name: 'id', type: String, description: 'ID do desafio' })
   @ApiBody({ type: UpdateChallengeDto })
@@ -62,6 +68,7 @@ export class ChallengesController {
   }
 
   @Delete(':id')
+  @Auth('Common','Evaluator','Manager')
   @ApiOperation({ summary: 'Remover um desafio por ID' })
   @ApiParam({ name: 'id', type: String, description: 'ID do desafio' })
   @ApiResponse({ status: 200, description: 'Desafio removido com sucesso!', type: ChallengeResponseDto })

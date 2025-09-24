@@ -1,7 +1,7 @@
 // src/challenges/dto/create-challenge.dto.ts
 import { IsString, IsNotEmpty, IsEnum, IsDateString, IsOptional } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { Visibility, FunnelStage } from '@prisma/client'; // Importando os enums do Prisma
+import { Visibility } from '@prisma/client'; // Importando os enums do Prisma
 
 export class CreateChallengeDto {
   @ApiProperty({ description: 'Nome do desafio', example: 'Desafio de Inovação em Saúde' })
@@ -29,9 +29,4 @@ export class CreateChallengeDto {
   @ApiProperty({ description: 'Data de término do desafio', example: '2025-12-31T23:59:59.000Z' })
   @IsDateString()
   endDate: string;
-
-  @ApiPropertyOptional({ description: 'Status inicial do desafio', enum: FunnelStage, example: FunnelStage.IdeaGeneration })
-  @IsOptional()
-  @IsEnum(FunnelStage)
-  status?: FunnelStage;
 }

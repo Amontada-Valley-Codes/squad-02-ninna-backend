@@ -6,7 +6,7 @@ import { CreateChallengeDto } from './dto/create-challenge.dto';
 export class ChallengesService {
   constructor(private prisma: PrismaService) { }
 
-  create(dto: CreateChallengeDto, companyId: string, userId: string) {
+  create(dto, companyId, userId) {
     return this.prisma.challenge.create({
       data: {
         name: dto.name,
@@ -15,7 +15,6 @@ export class ChallengesService {
         startDate: new Date(dto.startDate),
         endDate: new Date(dto.endDate),
         visibility: dto.visibility ?? 'Internal',
-        status: dto.status ?? 'IdeaGeneration',
         companyId,
         userId,
       },
