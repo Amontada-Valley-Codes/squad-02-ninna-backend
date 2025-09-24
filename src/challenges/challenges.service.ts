@@ -7,13 +7,16 @@ export class ChallengesService {
   constructor(private prisma: PrismaService) { }
 
   create(dto, companyId, userId) {
+    const startDate = new Date(dto.startDate + 'T00:00:00Z'); // início do dia
+    const endDate = new Date(dto.endDate + 'T23:59:59Z'); // fim do dia
+
     return this.prisma.challenge.create({
       data: {
         name: dto.name,
         theme: dto.theme,
         description: dto.description,
-        startDate: new Date(dto.startDate),
-        endDate: new Date(dto.endDate),
+        startDate,
+        endDate,
         visibility: dto.visibility ?? 'Internal',
         companyId,
         userId,
@@ -44,8 +47,8 @@ export class ChallengesService {
 
   update(id: string, data: Partial<CreateChallengeDto>) {
     const payload: any = { ...data };
-    if (payload.startDate) payload.startDate = new Date(payload.startDate);
-    if (payload.endDate) payload.endDate = new Date(payload.endDate);
+    if (payload.startDate) payload.startDate = new Date(payload.startDate + 'T00:00:00Z');
+    if (payload.endDate) payload.endDate = new Date(payload.endDate + 'T23:59:59Z');
     return this.prisma.challenge.update({ where: { id }, data: payload });
   }
 
