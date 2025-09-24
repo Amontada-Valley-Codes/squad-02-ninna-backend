@@ -1,6 +1,7 @@
 import { ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import * as bcrypt from 'bcrypt';
+import { CreateCompanyAndManagerDto } from './dto/create-company_and_manager.dto';
 
 @Injectable()
 export class EmpresaService {
@@ -39,13 +40,16 @@ export class EmpresaService {
     return this.prisma.company.delete({ where: { id } });
   }
 
-  async createCompanyWithManager(adminId: string, dto: any) {
+  async createCompanyWithManager(adminId, dto: CreateCompanyAndManagerDto) {
+    // console.log(dto);
+    
     // Verifica se quem chamou é Admin
     const admin = await this.prisma.user.findUnique({ where: { id: adminId } });
     if (!admin || admin.role !== 'Admin') {
       throw new ForbiddenException('Somente o Admin global pode criar empresas');
     }
-
+    // console.log(dto.managerPassword);
+    
     const passwordHash = await bcrypt.hash(dto.managerPassword, 10);
 
     return this.prisma.company.create({

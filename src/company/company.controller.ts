@@ -77,6 +77,8 @@ export class EmpresaController {
   @ApiResponse({ status: 403, description: 'Somente Admin global pode criar empresas' })
   async createCompany(@Body() dto: CreateCompanyAndManagerDto, @Req() req) {
     // req.user.id deve vir do AuthGuard/JWT
-    return this.empresaService.createCompanyWithManager(req.user.id, dto);
+    // console.log(dto);
+    
+    return this.empresaService.createCompanyWithManager(req.user.sub, dto);
   }
 }
