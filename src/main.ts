@@ -4,7 +4,8 @@ import { ValidationPipe, Logger } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
 async function bootstrap() {
-  const port = process.env.PORT_API || process.env.PORT || 3000;
+  const port = process.env.PORT_API 
+  if(!port) throw new Error('variavel porta ausente')
   const logger = new Logger('Bootstrap');
 
   const app = await NestFactory.create(AppModule);

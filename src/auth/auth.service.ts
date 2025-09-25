@@ -1,4 +1,4 @@
-import { BadRequestException, ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, Logger, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../prisma/prisma.service';
@@ -7,6 +7,8 @@ import { MailService } from 'src/mail/mail.service';
 
 @Injectable()
 export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
+
   constructor(
     private jwt: JwtService,
     private prisma: PrismaService,
@@ -126,7 +128,7 @@ export class AuthService {
       },
     });
 
-    console.log('Admin global criado com sucesso!');
+     this.logger.log('Admin global criado com sucesso!');
   }
 
   async onModuleInit() {
