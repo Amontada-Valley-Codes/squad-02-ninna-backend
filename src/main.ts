@@ -10,7 +10,7 @@ async function bootstrap() {
 
   const app = await NestFactory.create(AppModule);
 
-  app.enableCors();
+  app.enableCors(); // Habilita CORS para permitir requisições externas
 
   // 🔹 Pipes globais para validação e whitelist de DTOs
   app.useGlobalPipes(

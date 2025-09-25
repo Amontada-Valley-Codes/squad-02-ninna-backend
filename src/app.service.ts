@@ -9,6 +9,7 @@ export class AppService {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" sizes="96x96" href="https://ninnahub.com.br/wp-content/themes/2021_ninna_hub_v2/assets/ico/favicon-96x96.png">
   <title>Ninna Hab - Documentação</title>
   <style>
     /* =====================
