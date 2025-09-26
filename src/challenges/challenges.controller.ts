@@ -1,4 +1,4 @@
-import { Controller, Post, Body, Get, Param, Put, Delete, Query } from '@nestjs/common';
+import { Controller, Post, Body, Get, Param, Put, Delete, Query, Patch } from '@nestjs/common';
 import { ChallengesService } from './challenges.service';
 import { CreateChallengeDto } from './dto/create-challenge.dto';
 import { UpdateChallengeDto } from './dto/update-challenge.dto';
@@ -75,5 +75,24 @@ export class ChallengesController {
   @ApiResponse({ status: 404, description: "Desafio não encontrado!" })
   remove(@Param('id') id: string) {
     return this.svc.remove(id);
+  }
+
+  @Put('status/:id')
+  @Auth('EVALUATOR', 'MANAGER') // Somente avaliadores e gestores
+  @ApiOperation({ summary: 'Update the funnel stage of a challenge' })
+  @ApiQuery({
+    name: 'status',
+    required: true,
+    enum: FunnelStage,
+    description: 'New funnel stage for the challenge',
+  })
+  @ApiResponse({ status: 200, description: 'Challenge status updated successfully.' })
+  @ApiResponse({ status: 403, description: 'Forbidden. User does not have permission.' })
+  @ApiResponse({ status: 404, description: 'Challenge not found.' })
+  updateStatus(
+    @Param('id') id: string,
+    @Query('status') status: FunnelStage, // força o enum correto
+  ) {
+    return this.svc.updadeStatus(id, status);
   }
 }
