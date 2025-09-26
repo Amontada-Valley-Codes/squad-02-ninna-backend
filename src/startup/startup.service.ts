@@ -37,21 +37,21 @@ export class StartupService {
     return this.prisma.startup.findMany();
   }
 
-  // // Filtrar por segmento
-  // async segmentFilter(segment: Segment) {
-  //   return this.prisma.startup.findMany({
-  //     where: { segment: { has: segment } }, // como é array no Prisma
-  //   });
-  // }
+  // Filtrar por segmento
+  async segmentFilter(segment) {
+    return this.prisma.startup.findMany({
+      where: { segment: { has: segment } }, // como é array no Prisma
+    });
+  }
 
-  // // Filtrar por tecnologias (ao menos uma)
-  // async technologyFilter(tech: Technology[]) {
-  //   return this.prisma.startup.findMany({
-  //     where: { technologies: { hasSome: tech } },
-  //   });
-  // }
+  // Filtrar por tecnologias (ao menos uma)
+  async technologyFilter(tech: Technology[]) {
+    return this.prisma.startup.findMany({
+      where: { technologies: { hasSome: tech } },
+    });
+  }
 
-  // // Filtrar por problemas que resolve (ao menos um)
+  // Filtrar por problemas que resolve (ao menos um)
   // async filterProblemItSolves(problem: string[]) {
   //   return this.prisma.startup.findMany({
   //     where: { problems: { hasSome: problem } },
