@@ -17,7 +17,7 @@ export class CreateChallengeDto {
   @IsString()
   description: string;
 
-  @ApiProperty({ description: 'Visibilidade do desafio', enum: Visibility, example: Visibility.Public })
+  @ApiProperty({ description: 'Visibilidade do desafio', enum: Visibility, example: Visibility.PUBLIC })
   @IsEnum(Visibility)
   visibility: Visibility;
 

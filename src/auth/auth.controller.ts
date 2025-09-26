@@ -37,7 +37,7 @@ export class AuthController {
     return this.authService.register(dto);
   }
 
-  @Auth('Admin', 'Manager')
+  @Auth('ADMIN', 'MANAGER')
   @Post('invite')
   @ApiBody({ type: InviteDto })
   @ApiCreatedResponse({ description: 'Convite enviado com sucesso' })

@@ -31,7 +31,7 @@ export class CreateStartupDto {
   @IsEnum(Technology)
   technologies: Technology[];
 
-  @ApiProperty({ description: 'Estágio atual da startup', enum: StartupStage, example: StartupStage.Ideation })
+  @ApiProperty({ description: 'Estágio atual da startup', enum: StartupStage, example: StartupStage.IDEATION })
   @IsEnum(StartupStage)
   stage: StartupStage;
 

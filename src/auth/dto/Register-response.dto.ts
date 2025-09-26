@@ -14,7 +14,7 @@ export class RegisterResponseDto {
   @ApiProperty({
     description: 'Tipo do usuário',
     enum: UserRole,
-    example: UserRole.Common
+    example: UserRole.COMMON
   })
   typeUser: UserRole;
 }

@@ -13,7 +13,7 @@ export class ChallengesController {
   constructor(private svc: ChallengesService) {}
 
   @Post()
-  @Auth('Common','Evaluator','Manager')
+  @Auth('COMMON','EVALUATOR','MANAGER')
   @ApiOperation({ summary: 'Criar um novo desafio' })
   @ApiBody({ type: CreateChallengeDto })
   @ApiResponse({ status: 201, description: 'Desafio criado com sucesso!', type: ChallengeResponseDto })
@@ -27,7 +27,7 @@ export class ChallengesController {
   }
 
   @Get('status')
-  @Auth('Common','Evaluator','Manager')
+  @Auth('COMMON','EVALUATOR','MANAGER')
   @ApiOperation({ summary: 'Listar todos os desafios' })
   @ApiQuery({ name: 'status', required: false, enum: FunnelStage })
   @ApiResponse({ status: 200, description: 'Lista de desafios', type: [ChallengeResponseDto] })
@@ -37,7 +37,7 @@ export class ChallengesController {
   }
 
   @Get()
-  @Auth('Common','Evaluator','Manager')
+  @Auth('COMMON','EVALUATOR','MANAGER')
   @ApiOperation({ summary: 'Listar todos os desafios' })
   @ApiResponse({ status: 200, description: 'Lista de desafios', type: [ChallengeResponseDto] })
   @ApiResponse({ status: 404, description: "Nenhum desafio encontrado." })
@@ -46,7 +46,7 @@ export class ChallengesController {
   }
 
   @Get(':id')
-  @Auth('Common','Evaluator','Manager')
+  @Auth('COMMON','EVALUATOR','MANAGER')
   @ApiOperation({ summary: 'Obter um desafio por ID' })
   @ApiParam({ name: 'id', type: String, description: 'ID do desafio' })
   @ApiResponse({ status: 200, description: 'Desafio encontrado!', type: ChallengeResponseDto })
@@ -56,7 +56,7 @@ export class ChallengesController {
   }
 
   @Put(':id')
-  @Auth('Common','Evaluator','Manager')
+  @Auth('COMMON','EVALUATOR','MANAGER')
   @ApiOperation({ summary: 'Atualizar um desafio por ID' })
   @ApiParam({ name: 'id', type: String, description: 'ID do desafio' })
   @ApiBody({ type: UpdateChallengeDto })
@@ -68,7 +68,7 @@ export class ChallengesController {
   }
 
   @Delete(':id')
-  @Auth('Common','Evaluator','Manager')
+  @Auth('COMMON','EVALUATOR','MANAGER')
   @ApiOperation({ summary: 'Remover um desafio por ID' })
   @ApiParam({ name: 'id', type: String, description: 'ID do desafio' })
   @ApiResponse({ status: 200, description: 'Desafio removido com sucesso!', type: ChallengeResponseDto })

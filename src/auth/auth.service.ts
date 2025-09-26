@@ -123,7 +123,7 @@ export class AuthService {
         name: nome_admin,
         email: email_admin,
         password: passwordHash,
-        role: 'Admin',
+        role: 'ADMIN',
         companyId: null,
       },
     });
