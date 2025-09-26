@@ -36,7 +36,7 @@ export class RegisterDto {
   @ApiProperty({
     description: 'Papel do usuário',
     enum: UserRole,
-    example: UserRole.Common
+    example: UserRole.COMMON
   })
   @IsEnum(UserRole)
   role: UserRole;

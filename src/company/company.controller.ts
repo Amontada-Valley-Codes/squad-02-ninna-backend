@@ -22,12 +22,12 @@ export class EmpresaController {
 
   // Buscar empresa por ID
   @Get(':id')
-  @Auth('Admin')
+  @Auth('ADMIN')
   @ApiOperation({ summary: 'Busca empresa por ID' })
   @ApiParam({ name: 'id', type: String })
   @ApiResponse({ status: 200, description: 'Empresa encontrada', type: CreateEmpresaDto })
   findOne(@Param('id') id: string, @User() user) {
-    if (user.role !== 'Admin' && user.companyId !== id) {
+    if (user.role !== 'ADMIN' && user.companyId !== id) {
       throw new Error('Acesso negado');
     }
     return this.empresaService.findOne(id);
@@ -35,13 +35,13 @@ export class EmpresaController {
 
   // Atualizar empresa
   @Put(':id')
-  @Auth('Admin', 'Manager')
+  @Auth('ADMIN', 'MANAGER')
   @ApiOperation({ summary: 'Atualiza empresa pelo ID' })
   @ApiParam({ name: 'id', type: String })
   @ApiBody({ type: UpdateEmpresaDto })
   @ApiResponse({ status: 200, description: 'Empresa atualizada', type: UpdateEmpresaDto })
   update(@Param('id') id: string, @Body() dto: UpdateEmpresaDto, @User() user) {
-    if (user.role !== 'Admin' && user.companyId !== id) {
+    if (user.role !== 'ADMIN' && user.companyId !== id) {
       throw new Error('Acesso negado');
     }
     return this.empresaService.update(id, dto);
@@ -49,12 +49,12 @@ export class EmpresaController {
 
   // Deletar empresa
   @Delete(':id')
-  @Auth('Admin', 'Manager')
+  @Auth('ADMIN', 'MANAGER')
   @ApiOperation({ summary: 'Deleta empresa pelo ID' })
   @ApiParam({ name: 'id', type: String })
   @ApiResponse({ status: 200, description: 'Empresa deletada' })
   remove(@Param('id') id: string, @User() user) {
-    if (user.role !== 'Admin' && user.companyId !== id) {
+    if (user.role !== 'ADMIN' && user.companyId !== id) {
       throw new Error('Acesso negado');
     }
     return this.empresaService.remove(id);
@@ -62,7 +62,7 @@ export class EmpresaController {
 
   // Criar empresa com gerente inicial
   @Post('with-manager')
-  @Auth('Admin')
+  @Auth('ADMIN')
   @ApiOperation({ summary: 'Cria uma empresa com gerente inicial' })
   @ApiResponse({ status: 201, description: 'Empresa criada com sucesso' })
   @ApiResponse({ status: 403, description: 'Somente Admin global pode criar empresas' })

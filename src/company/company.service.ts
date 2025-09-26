@@ -45,7 +45,7 @@ export class EmpresaService {
     
     // Verifica se quem chamou é Admin
     const admin = await this.prisma.user.findUnique({ where: { id: adminId } });
-    if (!admin || admin.role !== 'Admin') {
+    if (!admin || admin.role !== 'ADMIN') {
       throw new ForbiddenException('Somente o Admin global pode criar empresas');
     }
     // console.log(dto.managerPassword);
@@ -62,7 +62,7 @@ export class EmpresaService {
             name: dto.managerName,
             email: dto.managerEmail,
             password: passwordHash,
-            role: 'Manager',
+            role: 'MANAGER',
           },
         },
       },
