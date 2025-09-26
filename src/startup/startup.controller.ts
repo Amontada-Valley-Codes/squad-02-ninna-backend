@@ -3,6 +3,7 @@ import { StartupService } from './startup.service';
 import { CreateStartupDto } from './dto/create-startup.dto';
 import { UpdateStartupDto } from './dto/update-startup.dto';
 import { ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { Segment, Technology } from '@prisma/client';
 
 @ApiTags('Startups')
 @Controller('startup')
@@ -24,24 +25,48 @@ export class StartupController {
     return this.startupService.findAll();
   }
 
-  // @Get('filter/segment')
-  // @ApiOperation({ summary: 'Filtra startups por segmento' })
-  // @ApiQuery({ name: 'segment', required: true })
-  // @ApiResponse({ status: 200, description: 'Lista de startups filtradas por segmento.' })
-  // async segmentFilter(@Query('segment') segment: string) {
-  //   return this.startupService.segmentFilter(segment);
-  // }
+  @Get('filter/segment')
+  @ApiOperation({ summary: 'Filtra startups por segmento' })
+  @ApiQuery({
+    name: 'segment',
+    required: true,
+    description: 'Segmento da startup',
+    enum: Segment, // 🔑 gera um drop-down no Swagger
+    example: Segment.AI,
+  })
+  @ApiResponse({ status: 200, description: 'Lista de startups filtradas por segmento.' })
+  async segmentFilter(@Query('segment') segment: string) {
+    return this.startupService.segmentFilter(segment);
+  }
 
-  // @Get('filter/technology')
-  // @ApiOperation({ summary: 'Filtra startups por tecnologias' })
-  // @ApiQuery({ name: 'technologies', required: true, description: 'Array de tecnologias', type: [String], example: ['AI', 'IoT'] })
-  // @ApiResponse({ status: 200, description: 'Lista de startups que usam ao menos uma das tecnologias.' })
-  // async technologyFilter(@Query('technologies') technologies: string | string[]) {
-  //   const techArray = Array.isArray(technologies)
-  //     ? technologies
-  //     : (technologies || '').split(',');
-  //   return this.startupService.technologyFilter(techArray);
-  // }
+  @Get('filter/technology')
+  @ApiOperation({ summary: 'Filtra startups por tecnologias' })
+  @ApiQuery({
+    name: 'technologies',
+    required: true,
+    description: 'Array de tecnologias',
+    enum: Technology, // 🔑 gera drop-down com valores do enum Prisma
+    isArray: true,
+    example: ['AI', 'IOT'], // ⚠️ use IOT, não IoT
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Lista de startups que usam ao menos uma das tecnologias.',
+  })
+  async technologyFilter(
+    @Query('technologies') technologies: string | string[],
+  ) {
+    const techArray = Array.isArray(technologies)
+      ? technologies
+      : (technologies || '').split(',');
+
+    // ✅ valida se o valor está no enum
+    const parsedTechs = techArray.filter(
+      (t): t is Technology => Object.values(Technology).includes(t as Technology),
+    );
+
+    return this.startupService.technologyFilter(parsedTechs);
+  }
 
   // @Get('filter/problem')
   // @ApiOperation({ summary: 'Filtra startups pelos problemas que resolvem' })
