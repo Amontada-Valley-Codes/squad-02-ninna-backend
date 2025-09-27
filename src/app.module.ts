@@ -6,10 +6,13 @@ import { StartupModule } from './startup/startup.module';
 import { ChallengesModule } from './challenges/challenges.module';
 import { AuthModule } from './auth/auth.module';
 import { EmpresasModule } from './company/company.module';
+import { IdeaModule } from './idea/idea.module';
+import { IdeaCommentModule } from './idea-comment/idea-comment.module';
+import { IdeaLikeModule } from './idea-like/idea-like.module';
 
 
 @Module({
-  imports: [PrismaModule, AuthModule, ChallengesModule, EmpresasModule, StartupModule],
+  imports: [PrismaModule, AuthModule, ChallengesModule, EmpresasModule, StartupModule, IdeaModule, IdeaCommentModule, IdeaLikeModule],
   controllers: [AppController],
   providers: [AppService],
 })
