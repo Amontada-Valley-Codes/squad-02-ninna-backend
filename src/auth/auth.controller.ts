@@ -1,4 +1,4 @@
-import { Controller, Post, Body, Query } from '@nestjs/common';
+import { Controller, Post, Body } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
 import { LoginResponseDto } from './dto/login-respose.dto';
@@ -10,18 +10,16 @@ import {
   ApiConflictResponse,
   ApiOkResponse,
   ApiBadRequestResponse,
-  ApiQuery,
 } from '@nestjs/swagger';
 import { RegisterResponseDto } from './dto/Register-response.dto';
-import { TypeUsers } from '@prisma/client';
 import { InviteDto } from './dto/inivite.dto';
-import { InviteResponseDto } from './dto/invite-respose.dto';
 import { RegisterInviteDto } from './dto/invite-register.dto';
+import { Auth, User } from './guard/auth.decorator';
 
 @ApiTags('auth')
 @Controller('auth')
 export class AuthController {
-  constructor(private authService: AuthService) {}
+  constructor(private authService: AuthService) { }
 
   @Post('login')
   @ApiBody({ type: LoginDto })
@@ -35,17 +33,17 @@ export class AuthController {
   @ApiBody({ type: RegisterDto })
   @ApiCreatedResponse({ description: 'Usuário registrado com sucesso', type: RegisterResponseDto })
   @ApiConflictResponse({ description: 'Email já em uso' })
-  // @ApiConflictResponse({description: type: RegisterDto})
   async register(@Body() dto: RegisterDto) {
     return this.authService.register(dto);
   }
 
+  @Auth('ADMIN', 'MANAGER')
   @Post('invite')
   @ApiBody({ type: InviteDto })
   @ApiCreatedResponse({ description: 'Convite enviado com sucesso' })
   @ApiBadRequestResponse({ description: 'Dados inválidos' })
-  async invite(@Body() body: InviteDto) {
-    return this.authService.createInvite(body);
+  async invite(@Body() body: InviteDto, @User('companyId') companyId: string) {
+    return this.authService.createInvite(body, companyId);
   }
 
   @Post('register/invite')

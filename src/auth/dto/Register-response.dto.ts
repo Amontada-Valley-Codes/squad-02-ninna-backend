@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { TypeUsers } from '@prisma/client';
+import { UserRole } from '@prisma/client';
 
 export class RegisterResponseDto {
   @ApiProperty({ example: 1, description: 'ID do usuário' })
@@ -13,8 +13,8 @@ export class RegisterResponseDto {
 
   @ApiProperty({
     description: 'Tipo do usuário',
-    enum: TypeUsers,
-    example: TypeUsers.common
+    enum: UserRole,
+    example: UserRole.COMMON
   })
-  typeUser: TypeUsers;
+  typeUser: UserRole;
 }

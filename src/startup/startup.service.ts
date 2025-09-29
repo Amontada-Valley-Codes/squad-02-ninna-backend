@@ -4,131 +4,107 @@ import { UpdateStartupDto } from './dto/update-startup.dto';
 import { PrismaService } from 'src/prisma/prisma.service';
 import * as fs from 'fs';
 import * as path from 'path';
-
-
+import { Segment, Technology, StartupStage } from '@prisma/client';
 
 @Injectable()
 export class StartupService {
   private readonly logger = new Logger(StartupService.name);
-  constructor(
-    private prisma: PrismaService
-  ) { }
+
+  constructor(private prisma: PrismaService) { }
+
+  // Criar nova startup
+ async create(createStartup: CreateStartupDto) {
+  const startupFound = await this.prisma.startup.findUnique({
+    where: { cnpj: createStartup.cnpj },
+  });
+
+  if (startupFound)
+    throw new ConflictException('CNPJ já vinculado a uma startup!');
+
+  const newStartup = await this.prisma.startup.create({
+  data: {
+    ...createStartup,
+
+  },
+});
+
+  return newStartup;
+}
 
 
-
-  async create(createStartup: CreateStartupDto) {
-    const startupFound = await this.prisma.startup.findUnique({
-      where: { cnpj: createStartup.cnpj }
-    })
-    if (startupFound != null) throw new ConflictException("CNPJ ja vinculado a uma Startups!")
-
-    const newStartup = await this.prisma.startup.create({
-      data: { ...createStartup }
-    })
-
-    return newStartup;
-  }
-
+  // Retornar todas as startups
   async findAll() {
-    const allStartups = await this.prisma.startup.findMany()
-
-    return allStartups;
+    return this.prisma.startup.findMany();
   }
 
-  async segmentFilter(segment: string) {
-    const segmentFound = await this.prisma.startup.findMany({
-      where: { segment: { equals: segment, mode: 'insensitive' } }
-    })
-
-    return segmentFound;
+  // Filtrar por segmento
+  async segmentFilter(segment) {
+    return this.prisma.startup.findMany({
+      where: { segment: { has: segment } }, // como é array no Prisma
+    });
   }
 
-  // async technologyFilter(technologies: string[]) { //tenho que testar *************************************************************
-  //   const startups = await this.prisma.startup.findMany({
-  //     where: {
-  //       technologies: {
-  //         hasSome: technologies, // <-- procura startups que contenham ao menos uma dessas tecnologias
-
-  //       },
-  //     },
-  //   });
-
-  //   return startups
-  // }
-
-  // async filterProblemItSolves(solved: string[]) { // testar *************************************************************************
-  //   const startups = await this.prisma.startup.findMany({
-  //     where: {
-  //       problem: {
-  //         hasSome: solved,
-  //       }
-  //     }
-  //   })
-
-  //   return startups
-  // }
-
-
-  async technologyFilter(tech: string[]) {
+  // Filtrar por tecnologias (ao menos uma)
+  async technologyFilter(tech: Technology[]) {
     return this.prisma.startup.findMany({
       where: { technologies: { hasSome: tech } },
     });
   }
 
-  async filterProblemItSolves(problem: string[]) {
-    return this.prisma.startup.findMany({
-      where: { problem: { hasSome: problem } },
+  // Filtrar por problemas que resolve (ao menos um)
+  // async filterProblemItSolves(problem: string[]) {
+  //   return this.prisma.startup.findMany({
+  //     where: { problems: { hasSome: problem } },
+  //   });
+  // }
+
+  // Atualizar startup
+  async update(id: string, updateStartup: UpdateStartupDto) {
+    const startupFound = await this.prisma.startup.findUnique({ where: { id } });
+    if (!startupFound) throw new NotFoundException('ID não localizado!');
+
+    return this.prisma.startup.update({
+      where: { id },
+      data: {
+        ...updateStartup,
+        segment: updateStartup.segment as Segment[],
+        technologies: updateStartup.technologies as Technology[],
+        problems: updateStartup.problems,
+        stage: updateStartup.stage as StartupStage,
+      },
     });
   }
 
-  async update(id: string, updateStartup: UpdateStartupDto) {
-    const startupFound = await this.prisma.startup.findUnique({
-      where: { id }
-    })
-    if (!startupFound) throw new NotFoundException("ID não localizado!")
-
-    const updade = await this.prisma.startup.update({
-      where: { id },
-      data: { ...updateStartup }
-    })
-
-    return updade;
-  }
-
+  // Remover startup
   async remove(id: string) {
-    const startupFound = await this.prisma.startup.findUnique({
-      where: { id }
-    })
-    if (!startupFound) throw new NotFoundException("ID não localizado!")
+    const startupFound = await this.prisma.startup.findUnique({ where: { id } });
+    if (!startupFound) throw new NotFoundException('ID não localizado!');
 
-    const deleteStartup = await this.prisma.startup.delete({
-      where: { id },
-    })
-
-    return deleteStartup;
+    return this.prisma.startup.delete({ where: { id } });
   }
 
-
+  // Popular base com JSON
   async seedStartups() {
     const filePath = path.join(process.cwd(), 'src', 'startup', 'seeds', 'startups.json');
     const data = fs.readFileSync(filePath, 'utf-8');
-    const startups = JSON.parse(data);
+    const startups: CreateStartupDto[] = JSON.parse(data);
 
     for (const startup of startups) {
-      // Upsert evita duplicados (usa CNPJ como chave única)
       await this.prisma.startup.upsert({
         where: { cnpj: startup.cnpj },
-        update: { ...startup },
+        update: {
+          ...startup,
+        },
         create: {
-          ...startup
+          ...startup,
         },
       });
     }
 
     this.logger.log(`${startups.length} startups criadas com sucesso! ✅`);
   }
+
   async onModuleInit() {
     await this.seedStartups();
   }
-
 }

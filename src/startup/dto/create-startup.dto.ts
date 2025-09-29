@@ -1,5 +1,5 @@
 import { ApiProperty } from "@nestjs/swagger";
-import { Maturity } from "@prisma/client"
+import { StartupStage, Segment, Technology } from "@prisma/client";
 import { ArrayNotEmpty, IsArray, IsEnum, IsNotEmpty, IsOptional, IsString } from "class-validator";
 
 export class CreateStartupDto {
@@ -8,51 +8,53 @@ export class CreateStartupDto {
   @IsNotEmpty()
   name: string;
 
-  @ApiProperty({ description: 'CNPJ da startup', example: '12.345.678/0001-01' })
+  @ApiProperty({ description: 'CNPJ da startup', example: '12.345.678/0001-01', required: false })
   @IsString()
-  @IsNotEmpty()
+  @IsOptional()
   cnpj: string;
 
-  @ApiProperty({ description: 'Segmento da startup', example: 'Educação' })
-  @IsString()
-  @IsNotEmpty()
-  segment: string;
+  @ApiProperty({ description: 'Segmentos de atuação da startup', enum: Segment, isArray: true, example: [Segment.EDUCATION, Segment.AI] })
+  @IsArray()
+  @ArrayNotEmpty()
+  @IsEnum(Segment)
+  segment: Segment[];
 
   @ApiProperty({ description: 'Problemas que a startup resolve', example: ['Falta de engajamento', 'Dificuldade de acompanhamento'] })
   @IsArray()
   @ArrayNotEmpty()
-  @IsString({ each: true })
-  problem: string[];
+  @IsString()
+  problems: string;
 
-  @ApiProperty({ description: 'Tecnologias utilizadas', example: ['AI', 'Mobile App'] })
+  @ApiProperty({ description: 'Tecnologias utilizadas', enum: Technology, isArray: true, example: [Technology.AI, Technology.MOBILE] })
   @IsArray()
   @ArrayNotEmpty()
-  @IsString({ each: true })
-  technologies: string[];
+  @IsEnum(Technology)
+  technologies: Technology[];
 
-  @ApiProperty({ description: 'Maturidade da startup', enum: Maturity, example: Maturity.IDEATION })
-  @IsEnum(Maturity)
-  maturity: Maturity;
+  @ApiProperty({ description: 'Estágio atual da startup', enum: StartupStage, example: StartupStage.IDEATION })
+  @IsEnum(StartupStage)
+  stage: StartupStage;
 
-  @ApiProperty({ description: 'Localização da startup', example: 'São Paulo, SP' })
+  @ApiProperty({ description: 'Localização da startup', example: 'São Paulo, SP', required: false })
   @IsString()
-  @IsNotEmpty()
+  @IsOptional()
   location: string;
 
-  @ApiProperty({ description: 'Fundadores da startup', example: ['Ana Souza', 'Carlos Lima'] })
+  @ApiProperty({ description: 'Fundadores da startup', example: ['Ana Souza', 'Carlos Lima'], required: false })
   @IsArray()
   @ArrayNotEmpty()
-  @IsString({ each: true })
+  @IsString()
+  @IsOptional()
   founders: string[];
 
-  @ApiProperty({ description: 'Pitch da startup', example: 'Plataforma de aprendizado personalizada usando AI.' })
+  @ApiProperty({ description: 'Pitch da startup', example: 'Plataforma de aprendizado personalizada usando AI.', required: false })
   @IsString()
-  @IsNotEmpty()
+  @IsOptional()
   pitch: string;
 
-  @ApiProperty({ description: 'Links da startup (site, LinkedIn, Instagram, etc.)', example: ['https://technova.com', 'https://linkedin.com/technova'] })
+  @ApiProperty({ description: 'Links da startup (site, LinkedIn, Instagram, etc.)', example: ['https://technova.com', 'https://linkedin.com/technova'], required: false })
   @IsArray()
-  @IsString({ each: true })
+  @IsString()
   @IsOptional()
   links: string[];
 }

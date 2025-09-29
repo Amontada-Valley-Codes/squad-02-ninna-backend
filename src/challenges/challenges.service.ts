@@ -1,46 +1,66 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateChallengeDto } from './dto/create-challenge.dto';
 
 @Injectable()
 export class ChallengesService {
-  constructor(private prisma: PrismaService) {}
+  constructor(private prisma: PrismaService) { }
 
-  create(dto: CreateChallengeDto) {
-    return this.prisma.challenge.create({
+  async create(dto, companyId, userId) {
+    const startDate = new Date(dto.startDate + 'T00:00:00Z'); // início do dia
+    const endDate = new Date(dto.endDate + 'T23:59:59Z'); // fim do dia
+
+    return await this.prisma.challenge.create({
       data: {
-        nome: dto.nome,
-        tema: dto.tema,
-        descricao: dto.descricao,
-        privacidade: dto.privacidade,
-        dataInicio: new Date(dto.dataInicio),
-        dataFim: new Date(dto.dataFim),
-        status: dto.status ?? 'ATIVO',
+        name: dto.name,
+        theme: dto.theme,
+        description: dto.description,
+        startDate,
+        endDate,
+        visibility: dto.visibility ?? 'Internal',
+        companyId,
+        userId,
       },
     });
   }
 
-  findAll() {
-    return this.prisma.challenge.findMany({
-    orderBy: { nome: 'asc' },
-    })
-  }
-
-  findOne(id: string) {
-    return this.prisma.challenge.findUnique({
-      where: { id },
-      include: { stages: { orderBy: { ordem: 'asc' } }, ideias: true },
+  async findAll() {
+    return await this.prisma.challenge.findMany({
+      orderBy: { name: 'asc' },
     });
   }
 
-  update(id: string, data: Partial<CreateChallengeDto>) {
+  async AllStatus(status) {
+    return await this.prisma.challenge.findMany({
+      where: { status },
+      orderBy: { name: 'asc' },
+    });
+  }
+
+
+  async  findOne(id: string) {
+    return await this.prisma.challenge.findUnique({
+      where: { id },
+      include: { comments: true, votes: true },
+    });
+  }
+
+  async update(id: string, data: Partial<CreateChallengeDto>) {
     const payload: any = { ...data };
-    if (payload.dataInicio) payload.dataInicio = new Date(payload.dataInicio);
-    if (payload.dataFim) payload.dataFim = new Date(payload.dataFim);
-    return this.prisma.challenge.update({ where: { id }, data: payload });
+    if (payload.startDate) payload.startDate = new Date(payload.startDate + 'T00:00:00Z');
+    if (payload.endDate) payload.endDate = new Date(payload.endDate + 'T23:59:59Z');
+    return await this.prisma.challenge.update({ where: { id }, data: payload });
   }
 
   remove(id: string) {
     return this.prisma.challenge.delete({ where: { id } });
+  }
+
+  async updadeStatus(id, Status){
+    const upStatus = await this.prisma.challenge.update({
+      where: {id},
+      data: {status: Status}
+    })
+
   }
 }

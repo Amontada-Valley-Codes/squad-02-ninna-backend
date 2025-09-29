@@ -1,25 +1,24 @@
-import { BadRequestException, ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, Logger, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../prisma/prisma.service';
-import { LoginDto } from './dto/login.dto';
-import { RegisterDto } from './dto/resgister.dto';
-import { TypeUsers } from '@prisma/client';
-import { RegisterInviteDto } from './dto/invite-register.dto';
 import { randomUUID } from 'crypto';
-import { InviteDto } from './dto/inivite.dto';
 import { MailService } from 'src/mail/mail.service';
 
 @Injectable()
 export class AuthService {
-  constructor(private jwt: JwtService, private prisma: PrismaService, private mailService: MailService) { }
+  private readonly logger = new Logger(AuthService.name);
 
-  async validateUser(email: string, password: string) {
+  constructor(
+    private jwt: JwtService,
+    private prisma: PrismaService,
+    private mailService: MailService
+  ) { }
+
+  async validateUser(email, password) {
     const user = await this.prisma.user.findUnique({ where: { email } });
     if (!user) throw new UnauthorizedException('Credenciais inválidas');
-    if (!user.password) throw new UnauthorizedException(
-      "Usuario não possui senha definida "
-    );
+    if (!user.password) throw new UnauthorizedException('Usuário não possui senha definida');
 
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) throw new UnauthorizedException('Credenciais inválidas');
@@ -27,13 +26,18 @@ export class AuthService {
     return user;
   }
 
-  async login(dto: LoginDto) {
+  async login(dto) {
     const user = await this.validateUser(dto.email, dto.password);
-    const payload = { sub: user.id, email: user.email };
+    const payload = {
+      sub: user.id,
+      email: user.email,
+      role: user.role,
+      companyId: user.companyId
+    };
     return { access_token: this.jwt.sign(payload) };
   }
 
-  async register(dto: RegisterDto) {
+  async register(dto) {
     const userExists = await this.prisma.user.findUnique({ where: { email: dto.email } });
     if (userExists) throw new ConflictException('Email já está em uso');
 
@@ -43,13 +47,14 @@ export class AuthService {
         name: dto.name,
         email: dto.email,
         password: hashedPassword,
-        typeUser: dto.typeUser,
+        role: dto.role,
+        companyId: dto.companyId,
       },
-      select: { id: true, name: true, email: true, typeUser: true },
+      select: { id: true, name: true, email: true, role: true, companyId: true },
     });
   }
 
-  async createInvite(dto: InviteDto) {
+  async createInvite(dto, companyId) {
     const token = randomUUID();
     const expiresAt = new Date();
     expiresAt.setDate(expiresAt.getDate() + 7);
@@ -58,6 +63,7 @@ export class AuthService {
       data: {
         email: dto.email,
         role: dto.role,
+        companyId,
         token,
         expiresAt,
       },
@@ -69,28 +75,24 @@ export class AuthService {
     return { message: 'Convite enviado com sucesso' };
   }
 
-  async registerViaInvite(dto: RegisterInviteDto) {
+
+  async registerViaInvite(dto) {
     const invite = await this.prisma.invite.findUnique({ where: { token: dto.token } });
 
     if (!invite) throw new BadRequestException('Convite inválido');
     if (invite.used) throw new BadRequestException('Convite já usado');
     if (invite.expiresAt < new Date()) throw new BadRequestException('Convite expirado');
 
-    const registerDto: RegisterDto = {
-      name: dto.name,
-      email: invite.email,
-      password: dto.password,
-      typeUser: invite.role,
-    };
-
-    const hashedPassword = await bcrypt.hash(registerDto.password, 10);
+    const hashedPassword = await bcrypt.hash(dto.password, 10);
     const user = await this.prisma.user.create({
       data: {
-        name: registerDto.name,
-        email: registerDto.email,
+        name: dto.name,
+        email: invite.email,
         password: hashedPassword,
-        typeUser: registerDto.typeUser,
+        role: invite.role,
+        companyId: invite.companyId
       },
+      select: { id: true, name: true, email: true, role: true, companyId: true },
     });
 
     await this.prisma.invite.update({
@@ -100,4 +102,39 @@ export class AuthService {
 
     return { message: 'Usuário cadastrado com sucesso', userId: user.id };
   }
+
+
+  async seedAdmin() {
+    const senhaAdmin = process.env.ADMIN_PASSWORD
+    if (!senhaAdmin) throw new Error('senha não cadastrada nas variaveis')
+
+    const nome_admin = process.env.ADMIN_NAME
+    if (!nome_admin) throw new Error('nome não cadastrada nas variaveis')
+
+    const email_admin = process.env.ADMIN_EMAIL
+    if (!email_admin) throw new Error('email não cadastrada nas variaveis')
+
+    const passwordHash = await bcrypt.hash(senhaAdmin, 10);
+
+    await this.prisma.user.upsert({
+      where: { email: 'admin@system.com' },
+      update: {},
+      create: {
+        name: nome_admin,
+        email: email_admin,
+        password: passwordHash,
+        role: 'ADMIN',
+        companyId: null,
+      },
+    });
+
+     this.logger.log('Admin global criado com sucesso!');
+  }
+
+  async onModuleInit() {
+    await this.seedAdmin();
+  }
+
 }
+
+
