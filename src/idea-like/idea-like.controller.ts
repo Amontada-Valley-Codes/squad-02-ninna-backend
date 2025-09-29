@@ -1,0 +1,31 @@
+import { Controller, Post, Delete, Get, Param } from '@nestjs/common';
+import { ApiTags, ApiOperation } from '@nestjs/swagger';
+import { IdeaLikeService } from './idea-like.service';
+import { Auth } from 'src/auth/guard/auth.decorator';
+import { User } from 'src/auth/guard/auth.decorator';
+
+@ApiTags('idea-likes')
+@Controller('idea-likes')
+export class IdeaLikeController {
+  constructor(private readonly likeService: IdeaLikeService) { }
+
+  @Post(':ideaId')
+  @Auth('COMMON', 'MANAGER')
+  @ApiOperation({ summary: 'Curte uma ideia' })
+  async like(@Param('ideaId') ideaId: string, @User('sub') userId: string) {
+    return this.likeService.like(ideaId, userId);
+  }
+
+  @Delete(':ideaId')
+  @Auth('COMMON', 'MANAGER')
+  @ApiOperation({ summary: 'Remove a curtida de uma ideia' })
+  async unlike(@Param('ideaId') ideaId: string, @User('sub') userId: string) {
+    return this.likeService.unlike(ideaId, userId);
+  }
+
+  @Get(':ideaId/count')
+  @ApiOperation({ summary: 'Conta o total de curtidas de uma ideia' })
+  async count(@Param('ideaId') ideaId: string) {
+    return this.likeService.count(ideaId);
+  }
+}
