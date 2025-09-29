@@ -1,4 +1,4 @@
-import { ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, ForbiddenException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import * as bcrypt from 'bcrypt';
 import { CreateCompanyAndManagerDto } from './dto/create-company_and_manager.dto';
@@ -52,7 +52,9 @@ export class EmpresaService {
     
     const passwordHash = await bcrypt.hash(dto.managerPassword, 10);
 
-    return this.prisma.company.create({
+    
+   try {
+    return await this.prisma.company.create({
       data: {
         name: dto.name,
         cnpj: dto.cnpj,
@@ -68,5 +70,13 @@ export class EmpresaService {
       },
       include: { users: true },
     });
+  } catch (error) {
+    // Tratamento de erro de chave única do Prisma
+    if (error.code === 'P2002') {
+      throw new ConflictException(`A empresa com este ${error.meta.target} já existe`);
+    }
+    // Qualquer outro erro inesperado
+    throw new InternalServerErrorException('Erro ao criar empresa');
+  }
   }
 }
