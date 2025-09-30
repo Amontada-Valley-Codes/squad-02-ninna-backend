@@ -2,8 +2,8 @@ import { Controller, Post, Get, Body, Param, Put, Delete } from '@nestjs/common'
 import { ApiTags, ApiOperation, ApiParam, ApiResponse } from '@nestjs/swagger';
 import { IdeaCommentService } from './idea-comment.service';
 import { CreateIdeaCommentDto } from './dto/create-idea-comment.dto';
-import { UpdateIdeaCommentDto } from './dto/update-idea-comment.dto';
 import { Auth, User } from 'src/auth/guard/auth.decorator';
+import { CommentBodyDto } from './dto/update-idea-comment-body.dto';
 
 @ApiTags('idea-comments')
 @Controller('idea-comments')
@@ -37,7 +37,7 @@ export class IdeaCommentController {
   @ApiResponse({ status: 404, description: 'Comentário não encontrado' })
   async update(
     @Param('id') commentId: string,
-    @Body() dto: UpdateIdeaCommentDto,
+    @Body() dto: CommentBodyDto,
     @User('sub') userId: string,
   ) {
     return this.commentService.update(commentId, dto, userId);
