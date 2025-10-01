@@ -45,7 +45,6 @@ export class ChallengesService {
         ],
       },
       orderBy: { name: 'asc' },
-      include: { comments: true, votes: true },
     });
   }
 
@@ -74,7 +73,6 @@ export class ChallengesService {
   async findOne(id: string, user?: any) {
     const challenge = await this.prisma.challenge.findUnique({
       where: { id },
-      include: { comments: true, votes: true },
     });
 
     if (!challenge) throw new NotFoundException('Desafio não encontrado!');
