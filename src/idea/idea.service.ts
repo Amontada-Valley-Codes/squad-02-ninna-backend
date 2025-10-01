@@ -1,12 +1,16 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  ForbiddenException,
+} from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { CreateIdeaDto } from './dto/create-idea.dto';
 import { UpdateIdeaDto } from './dto/update-idea.dto';
-import { connect } from 'http2';
 
 @Injectable()
 export class IdeaService {
-  constructor(private prisma: PrismaService) {}
+  constructor(private prisma: PrismaService) { }
+
 
   async create(dto: CreateIdeaDto, userId: string, companyId: string) {
     return this.prisma.idea.create({
@@ -17,6 +21,7 @@ export class IdeaService {
       },
     });
   }
+
 
   async findByChallenge(challengeId: string) {
     return this.prisma.idea.findMany({
@@ -29,9 +34,13 @@ export class IdeaService {
     });
   }
 
-  async update(id: string, dto: UpdateIdeaDto) {
+
+  async update(id: string, dto: UpdateIdeaDto, userId: string) {
     const idea = await this.prisma.idea.findUnique({ where: { id } });
-    if (!idea) throw new NotFoundException('Idea not found');
+
+    if (!idea) throw new NotFoundException('Ideia não encontrada');
+    if (idea.userId !== userId)
+      throw new ForbiddenException('Você não pode editar uma ideia que não é sua');
 
     return this.prisma.idea.update({
       where: { id },
@@ -39,7 +48,14 @@ export class IdeaService {
     });
   }
 
-  async remove(id: string) {
+
+  async remove(id: string, userId: string, role: string) {
+    const idea = await this.prisma.idea.findUnique({ where: { id } });
+
+    if (!idea) throw new NotFoundException('Ideia não encontrada');
+    if (idea.userId !== userId && role !== 'MANAGER')
+      throw new ForbiddenException('Você não tem permissão para deletar esta ideia');
+
     return this.prisma.idea.delete({ where: { id } });
   }
 }
