@@ -9,10 +9,11 @@ import { EmpresasModule } from './company/company.module';
 import { IdeaModule } from './idea/idea.module';
 import { IdeaCommentModule } from './idea-comment/idea-comment.module';
 import { IdeaLikeModule } from './idea-like/idea-like.module';
+import { SeedTestModule } from './seed_test/seed_test.module';
 
 
 @Module({
-  imports: [PrismaModule, AuthModule, ChallengesModule, EmpresasModule, StartupModule, IdeaModule, IdeaCommentModule, IdeaLikeModule],
+  imports: [PrismaModule, AuthModule, ChallengesModule, EmpresasModule, StartupModule, IdeaModule, IdeaCommentModule, IdeaLikeModule, SeedTestModule],
   controllers: [AppController],
   providers: [AppService],
 })
