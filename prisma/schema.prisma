@@ -21,8 +21,6 @@ model Company {
   // Relações
   users      User[]               // Usuários da empresa
   challenges Challenge[]          // Desafios criados pela empresa
-  comments   Comment[]            // Comentários internos
-  votes      ChallengeVote[]      // Votos em desafios da empresa
   invites    Invite[]             // Convites enviados
   ideas      Idea[]               // Ideias da empresa
 }
@@ -40,8 +38,6 @@ model User {
   // Relações
   company       Company?         @relation(fields: [companyId], references: [id], onDelete: Cascade)
   challenges    Challenge[]      // Desafios criados pelo usuário
-  comments      Comment[]        // Comentários feitos
-  votes         ChallengeVote[]  // Votos feitos
   ideas         Idea[]           // Ideias criadas pelo usuário
   ideaComments  IdeaComment[]    // Comentários que o usuário fez em ideias
   ideaLikes     IdeaLike[]       // Likes dados pelo usuário em ideias
@@ -65,7 +61,7 @@ model Invite {
   createdAt DateTime @default(now())                 // Criado em
   updatedAt DateTime @updatedAt                      // Atualizado em
 
-  company Company @relation(fields: [companyId], references: [id])
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
 }
 
 // ======================================================
@@ -86,10 +82,8 @@ model Challenge {
   updatedAt   DateTime    @updatedAt                  // Atualizado em
 
   // Relações
-  company     Company                      @relation(fields: [companyId], references: [id])
+  company     Company                      @relation(fields: [companyId], references: [id], onDelete: Cascade)
   creator     User                         @relation(fields: [userId], references: [id])
-  comments    Comment[]                    // Comentários ligados ao desafio
-  votes       ChallengeVote[]              // Votos recebidos
   connections ChallengeStartupConnection[] // Conexões com startups
   ideas       Idea[]                       // Ideias submetidas ao desafio
 }
@@ -121,9 +115,9 @@ model Idea {
   updatedAt   DateTime @updatedAt                  // Atualizado em
 
   // Relações
-  challenge   Challenge @relation(fields: [challengeId], references: [id])
+  challenge   Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
   author      User      @relation(fields: [userId], references: [id])
-  company     Company   @relation(fields: [companyId], references: [id])
+  company     Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
 
   comments    IdeaComment[]                        // Comentários na ideia
   likes       IdeaLike[]                           // Curtidas
@@ -138,7 +132,7 @@ model IdeaComment {
   createdAt DateTime @default(now())               // Criado em
   updatedAt DateTime @updatedAt                    // Atualizado em
 
-  idea      Idea @relation(fields: [ideaId], references: [id])
+  idea      Idea @relation(fields: [ideaId], references: [id], onDelete: Cascade)
   user      User @relation(fields: [userId], references: [id])
 }
 
@@ -149,42 +143,10 @@ model IdeaLike {
   userId    String                                 // FK do usuário
   createdAt DateTime @default(now())               // Criado em
 
-  idea      Idea @relation(fields: [ideaId], references: [id])
+  idea      Idea @relation(fields: [ideaId], references: [id], onDelete: Cascade)
   user      User @relation(fields: [userId], references: [id])
 
   @@unique([ideaId, userId])
-}
-
-// ======================================================
-// 💬 COMMENTS & VOTES (Comentários e Votos em Desafios)
-// ======================================================
-model Comment {
-  id          String   @id @default(uuid())         // ID único
-  challengeId String                               // FK do desafio
-  userId      String                               // FK do autor
-  companyId   String                               // FK da empresa
-  text        String                               // Texto do comentário
-  createdAt   DateTime @default(now())             // Criado em
-  updatedAt   DateTime @updatedAt                  // Atualizado em
-
-  challenge Challenge @relation(fields: [challengeId], references: [id])
-  user      User      @relation(fields: [userId], references: [id])
-  company   Company   @relation(fields: [companyId], references: [id])
-}
-
-model ChallengeVote {
-  id          String   @id @default(uuid())         // ID único
-  challengeId String                               // FK do desafio
-  userId      String                               // FK do usuário
-  companyId   String                               // FK da empresa
-  createdAt   DateTime @default(now())             // Criado em
-  updatedAt   DateTime @updatedAt                  // Atualizado em
-
-  challenge Challenge @relation(fields: [challengeId], references: [id])
-  user      User      @relation(fields: [userId], references: [id])
-  company   Company   @relation(fields: [companyId], references: [id])
-
-  @@unique([challengeId, userId])
 }
 
 // ======================================================
@@ -265,8 +227,8 @@ model ChallengeStartupConnection { // Conexão de desafio para startups
   createdAt   DateTime         @default(now())       // Criado em
   updatedAt   DateTime         @updatedAt            // Atualizado em
 
-  challenge Challenge @relation(fields: [challengeId], references: [id])
-  startup   Startup   @relation(fields: [startupId], references: [id])
+  challenge Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  startup   Startup   @relation(fields: [startupId], references: [id], onDelete: Cascade)
 }
 
 enum ConnectionStatus { //Status da conexão

@@ -1,33 +1,49 @@
-import { IsString, IsNotEmpty, IsEnum, IsOptional, Matches } from 'class-validator';
+import { IsString, IsOptional, IsDateString, IsEnum } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 import { Visibility } from '@prisma/client';
 
 export class CreateChallengeDto {
-  @ApiProperty({ description: 'Nome do desafio', example: 'Desafio de Inovação em Saúde' })
+  @ApiProperty({
+    example: 'Hackathon 2025',
+    description: 'Nome do desafio',
+  })
   @IsString()
-  @IsNotEmpty()
   name: string;
 
-  @ApiProperty({ description: 'Tema do desafio', example: 'Tecnologia e Saúde' })
+  @ApiProperty({
+    example: 'Inovação em Saúde',
+    description: 'Tema do desafio',
+  })
   @IsString()
-  @IsOptional()
-  theme?: string;
+  theme: string;
 
-  @ApiProperty({ description: 'Descrição detalhada do desafio', example: 'Criar soluções inovadoras.' })
+  @ApiProperty({
+    example: 'Desafio para criar soluções digitais na área da saúde.',
+    description: 'Descrição detalhada do desafio',
+  })
   @IsString()
   description: string;
 
-  @ApiProperty({ description: 'Visibilidade do desafio', enum: Visibility, example: Visibility.PUBLIC })
-  @IsEnum(Visibility)
-  visibility: Visibility;
-
-  @ApiProperty({ description: 'Data de início do desafio', example: '2025-09-15' })
-  @IsString()
-  @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'startDate must be in YYYY-MM-DD format' })
+  @ApiProperty({
+    example: '2025-09-27',
+    description: 'Data de início no formato YYYY-MM-DD',
+  })
+  @IsDateString()
   startDate: string;
 
-  @ApiProperty({ description: 'Data de término do desafio', example: '2025-12-31' })
-  @IsString()
-  @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'endDate must be in YYYY-MM-DD format' })
+  @ApiProperty({
+    example: '2025-10-10',
+    description: 'Data de término no formato YYYY-MM-DD',
+  })
+  @IsDateString()
   endDate: string;
+
+  @ApiProperty({
+    enum: Visibility,
+    example: 'INTERNAL',
+    description: 'Visibilidade do desafio (PUBLIC ou INTERNAL)',
+  })
+  @IsEnum(Visibility)
+  visibility: Visibility;
 }
+
