@@ -165,7 +165,8 @@ src/
       <strong>Joaquim Lima</strong><br/>
       💼 Desenvolvedor Back-end<br/>
       <sub><em>NestJS • Prisma • Docker • TypeScript</em></sub><br/>
-      <a href="https://github.com/joaquimlima26">GitHub</a>
+      <a href="https://github.com/joaquimlima26">GitHub</a> | 
+      <a href="https://www.linkedin.com/in/joaquim-lima-982166388/?trk=opento_sprofile_pfeditor">LinkedIn</a>
     </td>
     <td align="center" style="vertical-align: middle;">
       <img src="https://avatars.githubusercontent.com/u/206598766?v=4" width="80" style="border-radius:50%;"/><br/>

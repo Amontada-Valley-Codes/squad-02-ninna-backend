@@ -83,7 +83,7 @@ model Challenge {
 
   // Relações
   company     Company                      @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  creator     User                         @relation(fields: [userId], references: [id])
+  creator     User                         @relation(fields: [userId], references: [id], onDelete: Cascade)
   connections ChallengeStartupConnection[] // Conexões com startups
   ideas       Idea[]                       // Ideias submetidas ao desafio
 }
@@ -116,7 +116,7 @@ model Idea {
 
   // Relações
   challenge   Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
-  author      User      @relation(fields: [userId], references: [id])
+  author      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   company     Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
 
   comments    IdeaComment[]                        // Comentários na ideia
@@ -133,7 +133,7 @@ model IdeaComment {
   updatedAt DateTime @updatedAt                    // Atualizado em
 
   idea      Idea @relation(fields: [ideaId], references: [id], onDelete: Cascade)
-  user      User @relation(fields: [userId], references: [id])
+  user      User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 // Curtidas em ideias
@@ -144,7 +144,7 @@ model IdeaLike {
   createdAt DateTime @default(now())               // Criado em
 
   idea      Idea @relation(fields: [ideaId], references: [id], onDelete: Cascade)
-  user      User @relation(fields: [userId], references: [id])
+  user      User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([ideaId, userId])
 }

@@ -58,4 +58,22 @@ export class IdeaService {
 
     return this.prisma.idea.delete({ where: { id } });
   }
+
+
+  async getTopIdeas(limit) {
+    return this.prisma.idea.findMany({
+      include: {
+        _count: {
+          select: { comments: true, likes: true },
+        },
+        author: { select: { id: true, name: true } },
+        challenge: { select: { id: true, name: true } },
+      },
+      orderBy: [
+        { comments: { _count: 'desc' } },
+        { likes: { _count: 'desc' } },
+      ],
+      take: limit,
+    });
+  }
 }
