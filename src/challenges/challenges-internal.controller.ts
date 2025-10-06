@@ -92,7 +92,10 @@ export class InternalChallengesController {
     @Auth('EVALUATOR', 'MANAGER')
     @ApiOperation({ summary: 'Atualiza um desafio existente da empresa' })
     @ApiParam({ name: 'id', type: String, description: 'ID do desafio' })
-    @ApiBody({ type: UpdateChallengeDto })
+    @ApiBody({
+        description: 'Dados para atualizar um desafio. Todos os campos são opcionais, mas pelo menos um deve ser fornecido.',
+        type: UpdateChallengeDto,
+    })
     @ApiResponse({
         status: 200,
         description: 'Desafio atualizado com sucesso',
