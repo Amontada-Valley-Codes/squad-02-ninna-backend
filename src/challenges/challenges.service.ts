@@ -124,4 +124,49 @@ export class ChallengesService {
 
     return this.prisma.challenge.update({ where: { id }, data: { status } });
   }
+
+  async findAllInternalPagination(companyId: string, page, limit) {
+    const skip = (page - 1) * limit;
+
+    const challenges = await this.prisma.challenge.findMany({
+      where: {
+        OR: [
+          { visibility: 'PUBLIC' },
+          { visibility: 'INTERNAL', companyId },
+        ],
+      },
+      skip,
+      take: limit,
+      orderBy: { name: 'asc' },
+    });
+
+    const total = await this.prisma.challenge.count({
+      where: {
+        OR: [
+          { visibility: 'PUBLIC' },
+          { visibility: 'INTERNAL', companyId },
+        ],
+      },
+    });
+
+    return { data: challenges, total, page, limit };
+  }
+
+  async findAllPublicPagination(page, limit) {
+    const skip = (page - 1) * limit;
+
+    const challenges = await this.prisma.challenge.findMany({
+      where: { visibility: 'PUBLIC' },
+      skip,
+      take: limit,
+      orderBy: { name: 'asc' },
+    });
+
+    const total = await this.prisma.challenge.count({
+      where: { visibility: 'PUBLIC' },
+    });
+
+    return { data: challenges, total, page, limit };
+  }
+
 }
