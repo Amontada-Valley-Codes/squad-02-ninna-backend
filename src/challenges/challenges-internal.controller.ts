@@ -13,6 +13,7 @@ import { UpdateChallengeDto } from './dto/update-challenge.dto';
 import { ChallengeResponseDto } from './dto/challenge-response.dto';
 import { FunnelStage } from '@prisma/client';
 import { Auth, User } from 'src/auth/guard/auth.decorator';
+import { PaginatedChallengesDto } from './dto/ChallengeResponseDto';
 
 @ApiTags('Internal/challenges')
 @Controller('internal/challenges')
@@ -40,14 +41,20 @@ export class InternalChallengesController {
 
     @Get()
     @Auth('COMMON', 'EVALUATOR', 'MANAGER')
-    @ApiOperation({ summary: 'Lista todos os desafios internos visíveis à empresa' })
+    @ApiOperation({ summary: 'Lista todos os desafios internos visíveis à empresa com paginação' })
+    @ApiQuery({ name: 'page', required: false, type: Number, description: 'Número da página', example: 1 })
+    @ApiQuery({ name: 'limit', required: false, type: Number, description: 'Quantidade de itens por página', example: 10 })
     @ApiResponse({
         status: 200,
-        description: 'Lista de desafios internos',
-        type: [ChallengeResponseDto],
+        description: 'Lista de desafios públicos paginada',
+        type: PaginatedChallengesDto,
     })
-    findAll(@User('companyId') companyId: string) {
-        return this.svc.findAllInternal(companyId);
+    findAllInternalPagination(
+        @User('companyId') companyId: string,
+        @Query('page') page: number,
+        @Query('limit') limit: number,
+    ) {
+        return this.svc.findAllInternalPagination(companyId, page, limit);
     }
 
 
@@ -85,7 +92,10 @@ export class InternalChallengesController {
     @Auth('EVALUATOR', 'MANAGER')
     @ApiOperation({ summary: 'Atualiza um desafio existente da empresa' })
     @ApiParam({ name: 'id', type: String, description: 'ID do desafio' })
-    @ApiBody({ type: UpdateChallengeDto })
+    @ApiBody({
+        description: 'Dados para atualizar um desafio. Todos os campos são opcionais, mas pelo menos um deve ser fornecido.',
+        type: UpdateChallengeDto,
+    })
     @ApiResponse({
         status: 200,
         description: 'Desafio atualizado com sucesso',
