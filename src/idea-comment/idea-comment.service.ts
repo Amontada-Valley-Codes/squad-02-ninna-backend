@@ -15,12 +15,27 @@ export class IdeaCommentService {
     });
   }
 
-  async findByIdea(ideaId: string) {
-    return this.prisma.ideaComment.findMany({
-      where: { ideaId },
-      include: { user: true },
-    });
-  }
+async findByIdea(ideaId: string) {
+  return this.prisma.ideaComment.findMany({
+    where: { ideaId },
+    select: {
+      id: true,
+      ideaId: true,
+      text: true,
+      createdAt: true,
+      user: {
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          role: true,
+          companyId: true,
+        },
+      },
+    },
+  });
+}
+
 
   async update(commentId: string, dto, userId: string) {
     const comment = await this.prisma.ideaComment.findUnique({

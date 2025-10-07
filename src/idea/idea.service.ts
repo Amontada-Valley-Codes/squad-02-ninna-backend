@@ -26,10 +26,25 @@ export class IdeaService {
   async findByChallenge(challengeId: string) {
     return this.prisma.idea.findMany({
       where: { challengeId },
-      include: {
-        author: true,
-        likes: true,
-        comments: true,
+      select: {
+        id: true,
+        title: true,
+        description: true,
+        createdAt: false,
+        updatedAt: false,
+        author: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            role: true,
+            companyId: true,
+            createdAt: false,
+            updatedAt: false,
+          },
+        },
+        likes: false,
+        comments: false,
       },
     });
   }
