@@ -1,8 +1,8 @@
 import { Controller, Post, Delete, Get, Param } from '@nestjs/common';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { IdeaLikeService } from './idea-like.service';
-import { Auth } from 'src/auth/guard/auth.decorator';
-import { User } from 'src/auth/guard/auth.decorator';
+import { Auth } from '../auth/guard/auth.decorator';
+import { User } from '../auth/guard/auth.decorator';
 
 @ApiTags('idea-likes')
 @Controller('idea-likes')
