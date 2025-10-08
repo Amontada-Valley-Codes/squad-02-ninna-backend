@@ -21,7 +21,7 @@ import { CreateChallengeDto } from './dto/create-challenge.dto';
 import { UpdateChallengeDto } from './dto/update-challenge.dto';
 import { ChallengeResponseDto } from './dto/challenge-response.dto';
 import { FunnelStage } from '@prisma/client';
-import { Auth, User } from 'src/auth/guard/auth.decorator';
+import { Auth, User } from '../auth/guard/auth.decorator';
 
 @ApiTags('challenges')
 @Controller('challenges')

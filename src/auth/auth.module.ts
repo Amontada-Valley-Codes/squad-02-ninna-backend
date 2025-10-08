@@ -3,7 +3,7 @@ import { AuthService } from './auth.service';
 import { AuthController } from './auth.controller';
 import { PrismaService } from '../prisma/prisma.service';
 import { JwtModule } from '@nestjs/jwt';
-import { MailService } from 'src/mail/mail.service';
+import { mailService } from '../mail/mail.service';
 
 
 @Module({
@@ -13,7 +13,7 @@ import { MailService } from 'src/mail/mail.service';
       signOptions: {expiresIn: process.env.JWT_EXPIRES_IN}
     })
   ],
-  providers: [AuthService, PrismaService, MailService ],
+  providers: [AuthService, PrismaService, mailService ],
   controllers: [AuthController]
 })
 export class AuthModule {}
