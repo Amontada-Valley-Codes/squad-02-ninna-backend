@@ -3,7 +3,7 @@ import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../prisma/prisma.service';
 import { randomUUID } from 'crypto';
-import { MailService } from 'src/mail/mail.service';
+import { mailService } from '../mail/mail.service';
 
 @Injectable()
 export class AuthService {
@@ -12,7 +12,7 @@ export class AuthService {
   constructor(
     private jwt: JwtService,
     private prisma: PrismaService,
-    private mailService: MailService
+    private mailService: mailService
   ) { }
 
   async validateUser(email, password) {
