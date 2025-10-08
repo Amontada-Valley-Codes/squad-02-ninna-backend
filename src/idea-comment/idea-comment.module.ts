@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { IdeaCommentService } from './idea-comment.service';
 import { IdeaCommentController } from './idea-comment.controller';
-import { PrismaModule } from 'src/prisma/prisma.module';
+import { PrismaModule } from '../prisma/prisma.module';
 import { JwtModule } from '@nestjs/jwt';
 
 @Module({
