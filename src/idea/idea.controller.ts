@@ -2,7 +2,7 @@ import { Controller, Post, Get, Put, Delete, Body, Param } from '@nestjs/common'
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { IdeaService } from './idea.service';
 import { CreateIdeaDto } from './dto/create-idea.dto';
-import { Auth, User } from 'src/auth/guard/auth.decorator';
+import { Auth, User } from '../auth/guard/auth.decorator';
 import { UpdateIdeaBodyDto } from './dto/update-idea-body.dto';
 
 @ApiTags('ideas')
