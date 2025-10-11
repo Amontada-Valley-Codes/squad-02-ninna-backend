@@ -158,7 +158,7 @@ export class AuthService {
     });
 
     // Monta o link de redefinição (ajuste a URL do front)
-    const link = `http://localhost:3001/reset-password?token=${token}`;
+    const link = `http://localhost:3001/api/docs#/Auth/AuthController_resetPassword=${token}`;
     await this.mailService.sendResetPasswordEmail(user.email, link);
 
     return { message: 'Se o email existir, o link de recuperação será enviado.' };
