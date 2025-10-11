@@ -22,7 +22,7 @@ export class EmpresaController {
 
   // Buscar empresa por ID
   @Get(':id')
-  @Auth('ADMIN')
+  @Auth('ADMIN', 'COMMON', 'EVALUATOR', 'MANAGER')
   @ApiOperation({ summary: 'Busca empresa por ID' })
   @ApiParam({ name: 'id', type: String })
   @ApiResponse({ status: 200, description: 'Empresa encontrada', type: CreateEmpresaDto })
