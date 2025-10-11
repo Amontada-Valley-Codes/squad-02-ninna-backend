@@ -13,28 +13,36 @@ export class StartupService {
   constructor(private prisma: PrismaService) { }
 
   // Criar nova startup
- async create(createStartup: CreateStartupDto) {
-  const startupFound = await this.prisma.startup.findUnique({
-    where: { cnpj: createStartup.cnpj },
-  });
+  async create(createStartup: CreateStartupDto) {
+    const startupFound = await this.prisma.startup.findUnique({
+      where: { cnpj: createStartup.cnpj },
+    });
 
-  if (startupFound)
-    throw new ConflictException('CNPJ já vinculado a uma startup!');
+    if (startupFound)
+      throw new ConflictException('CNPJ já vinculado a uma startup!');
 
-  const newStartup = await this.prisma.startup.create({
-  data: {
-    ...createStartup,
+    const newStartup = await this.prisma.startup.create({
+      data: {
+        ...createStartup,
 
-  },
-});
+      },
+    });
 
-  return newStartup;
-}
+    return newStartup;
+  }
 
 
   // Retornar todas as startups
   async findAll() {
     return this.prisma.startup.findMany();
+  }
+
+  async findOne(id: string) {
+    const startup = await this.prisma.startup.findUnique({ where: { id } });
+    if (!startup) {
+      throw new NotFoundException('Startup não encontrada');
+    }
+    return startup;
   }
 
   // Filtrar por segmento
