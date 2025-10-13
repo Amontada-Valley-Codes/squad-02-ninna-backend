@@ -33,9 +33,34 @@ export class StartupService {
 
 
   // Retornar todas as startups
-  async findAll() {
-    return this.prisma.startup.findMany();
+  // async findAll() {
+  //   return this.prisma.startup.findMany();
+  // }
+
+  async findAll(page: number = 1, limit: number = 10) {
+    const skip = (page - 1) * limit;
+
+    // Busca os dados paginados
+    const startups = await this.prisma.startup.findMany({
+      skip,
+      take: limit,
+      orderBy: { createdAt: 'desc' }, // opcional
+    });
+
+    // Conta o total de registros
+    const total = await this.prisma.startup.count();
+
+    return {
+      data: startups,
+      total,
+      page,
+      limit,
+      totalPages: Math.ceil(total / limit),
+    };
   }
+
+
+
 
   async findOne(id: string) {
     const startup = await this.prisma.startup.findUnique({ where: { id } });
