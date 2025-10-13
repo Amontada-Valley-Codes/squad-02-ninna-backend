@@ -1,7 +1,8 @@
 import { ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
-import { FunnelStage, Visibility } from "@prisma/client";
+import { ChallengeStatus, FunnelStage, Visibility } from "@prisma/client";
 import { PrismaService } from "src/prisma/prisma.service";
 import { CreateChallengeDto } from "./dto/create-challenge.dto";
+import { UpdateChallengeDto } from "./dto/update-challenge.dto";
 
 @Injectable()
 export class ChallengesService {
@@ -11,7 +12,6 @@ export class ChallengesService {
   // CREATE
   // =========================
   async create(dto: CreateChallengeDto, companyId: string, userId: string) {
-    // 💡 Sugestão: Validação do DTO pode ser feita antes da criação (ex: datas consistentes)
     const startDate = new Date(dto.startDate + 'T00:00:00Z');
     const endDate = new Date(dto.endDate + 'T23:59:59Z');
 
@@ -33,7 +33,6 @@ export class ChallengesService {
   // INTERNAL CHALLENGES
   // =========================
   async findAllInternal(companyId: string) {
-    // 💡 Sugestão: Poderia extrair o filtro OR em um método privado para evitar repetição
     return this.prisma.challenge.findMany({
       where: {
         OR: [
@@ -45,24 +44,32 @@ export class ChallengesService {
     });
   }
 
-  async AllStatusInternal(status: FunnelStage, companyId: string) {
-    // 💡 Sugestão: Nome de método poderia ser camelCase: allStatusInternal
-    const where: any = {
-      OR: [
-        { visibility: Visibility.PUBLIC },
-        { visibility: Visibility.INTERNAL, companyId },
-      ],
-    };
-    if (status) where.status = status;
+  async allStatusInternal(
+    status?: ChallengeStatus,
+    funnelStage?: FunnelStage,
+    companyId?: string,
+  ) {
+    const orFilters: any[] = [
+      { visibility: Visibility.PUBLIC },
+      { visibility: Visibility.INTERNAL, companyId },
+    ];
 
-    return this.prisma.challenge.findMany({ where, orderBy: { name: 'asc' } });
+    // aplica status e funnelStage em cada condição
+    if (status) {
+      orFilters.forEach(f => (f.status = status));
+    }
+    if (funnelStage) {
+      orFilters.forEach(f => (f.funnelStage = funnelStage));
+    }
+
+    return this.prisma.challenge.findMany({ where: { OR: orFilters }, orderBy: { name: 'asc' } });
   }
+
 
   async findOneInternal(id: string, companyId: string) {
     const challenge = await this.prisma.challenge.findUnique({ where: { id } });
     if (!challenge) throw new NotFoundException('Desafio não encontrado!');
 
-    // 💡 Sugestão: Repetição de verificação de acesso pode virar um método privado
     if (challenge.visibility === Visibility.INTERNAL && challenge.companyId !== companyId) {
       throw new ForbiddenException('Você não tem permissão para ver este desafio interno.');
     }
@@ -70,7 +77,7 @@ export class ChallengesService {
     return challenge;
   }
 
-  async updateInternal(id: string, data: Partial<CreateChallengeDto>, companyId: string) {
+  async updateInternal(id: string, data: UpdateChallengeDto, companyId: string) {
     const challenge = await this.prisma.challenge.findUnique({ where: { id } });
     if (!challenge) throw new NotFoundException('Desafio não encontrado!');
 
@@ -79,7 +86,6 @@ export class ChallengesService {
     }
 
     const payload: any = { ...data };
-    // 💡 Sugestão: Validação de datas poderia ser centralizada, para evitar repetição em update e create
     if (payload.startDate) payload.startDate = new Date(payload.startDate + 'T00:00:00Z');
     if (payload.endDate) payload.endDate = new Date(payload.endDate + 'T23:59:59Z');
 
@@ -97,15 +103,24 @@ export class ChallengesService {
     return this.prisma.challenge.delete({ where: { id } });
   }
 
-  async updateStatusInternal(id: string, status: FunnelStage, companyId: string) {
+  async updateStatusInternal(
+    id: string,
+    funnelStage: FunnelStage,
+    companyId: string,
+  ) {
     const challenge = await this.prisma.challenge.findUnique({ where: { id } });
     if (!challenge) throw new NotFoundException('Desafio não encontrado!');
 
-    if (challenge.companyId !== companyId) {
+    if (companyId && challenge.companyId !== companyId) {
       throw new ForbiddenException('Você não pode alterar o status de desafios de outra empresa.');
     }
 
-    return this.prisma.challenge.update({ where: { id }, data: { status } });
+    if(challenge.status !== 'ACTIVE') throw new ForbiddenException('Apenas desafios ativos podem ser atualizados.');
+
+    return this.prisma.challenge.update({
+      where: {id},
+      data: {funnelStage: funnelStage}
+    });
   }
 
   // =========================
@@ -131,8 +146,6 @@ export class ChallengesService {
   // =========================
   async findAllInternalPagination(companyId: string, page: number, limit: number) {
     const skip = (page - 1) * limit;
-
-    // 💡 Sugestão: Repetição de filtro OR -> criar método privado getInternalFilter
     const challenges = await this.prisma.challenge.findMany({
       where: {
         OR: [

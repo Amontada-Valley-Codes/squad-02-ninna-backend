@@ -63,7 +63,7 @@ export class TestService {
                     startDate: new Date(),
                     endDate: new Date(new Date().setMonth(new Date().getMonth() + ((i % 3) + 1))),
                     visibility: i % 2 === 0 ? Visibility.PUBLIC : Visibility.INTERNAL,
-                    status: Object.values(FunnelStage)[i % Object.values(FunnelStage).length],
+                    funnelStage: Object.values(FunnelStage)[i % Object.values(FunnelStage).length],
                     companyId: company.id,
                     userId: users[i % users.length].id,
                 },

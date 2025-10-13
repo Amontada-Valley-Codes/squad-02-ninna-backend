@@ -11,7 +11,7 @@ import { ChallengesService } from './challenges.service';
 import { CreateChallengeDto } from './dto/create-challenge.dto';
 import { UpdateChallengeDto } from './dto/update-challenge.dto';
 import { ChallengeResponseDto } from './dto/challenge-response.dto';
-import { FunnelStage } from '@prisma/client';
+import { ChallengeStatus, FunnelStage } from '@prisma/client';
 import { Auth, User } from 'src/auth/guard/auth.decorator';
 import { PaginatedChallengesDto } from './dto/ChallengeResponseDto';
 
@@ -19,7 +19,6 @@ import { PaginatedChallengesDto } from './dto/ChallengeResponseDto';
 @Controller('internal/challenges')
 export class InternalChallengesController {
     constructor(private svc: ChallengesService) { }
-
 
     @Post()
     @Auth('COMMON', 'EVALUATOR', 'MANAGER')
@@ -38,7 +37,6 @@ export class InternalChallengesController {
         return this.svc.create(dto, companyId, userId);
     }
 
-
     @Get()
     @Auth('COMMON', 'EVALUATOR', 'MANAGER')
     @ApiOperation({ summary: 'Lista todos os desafios internos visíveis à empresa com paginação' })
@@ -46,7 +44,7 @@ export class InternalChallengesController {
     @ApiQuery({ name: 'limit', required: false, type: Number, description: 'Quantidade de itens por página', example: 10 })
     @ApiResponse({
         status: 200,
-        description: 'Lista de desafios públicos paginada',
+        description: 'Lista de desafios internos paginada',
         type: PaginatedChallengesDto,
     })
     findAllInternalPagination(
@@ -56,7 +54,6 @@ export class InternalChallengesController {
     ) {
         return this.svc.findAllInternalPagination(companyId, page, limit);
     }
-
 
     @Get(':id')
     @Auth('COMMON', 'EVALUATOR', 'MANAGER')
@@ -73,20 +70,25 @@ export class InternalChallengesController {
         return this.svc.findOneInternal(id, companyId);
     }
 
-
-    @Get('status')
+    @Get('status/funnelStage')
     @Auth('COMMON', 'EVALUATOR', 'MANAGER')
-    @ApiOperation({ summary: 'Lista desafios filtrando por status (funil)' })
-    @ApiQuery({ name: 'status', required: false, enum: FunnelStage, description: 'Etapa do funil' })
+    @ApiOperation({ summary: 'Lista desafios filtrando por status do desafio ou etapa do funil' })
+    @ApiQuery({ name: 'status', required: false, enum: ChallengeStatus, description: 'Status do desafio (ACTIVE, INACTIVE, EXPIRED, PENDING)' })
+    @ApiQuery({ name: 'funnelStage', required: false, enum: FunnelStage, description: 'Etapa do funil' })
     @ApiResponse({
         status: 200,
-        description: 'Lista de desafios filtrada por status',
+        description: 'Lista de desafios filtrada',
         type: [ChallengeResponseDto],
     })
-    AllStatus(@Query('status') status: FunnelStage, @User('companyId') companyId: string) {
-        return this.svc.AllStatusInternal(status, companyId);
+    allStatus(
+        @Query('status') status: ChallengeStatus,
+        @Query('funnelStage') funnelStage: FunnelStage,
+        @User('companyId') companyId: string,
+    ) {
+        console.log(companyId);
+        
+        return this.svc.allStatusInternal(status, funnelStage, companyId);
     }
-
 
     @Put(':id')
     @Auth('EVALUATOR', 'MANAGER')
@@ -111,7 +113,6 @@ export class InternalChallengesController {
         return this.svc.updateInternal(id, data, companyId);
     }
 
-
     @Delete(':id')
     @Auth('MANAGER')
     @ApiOperation({ summary: 'Remove um desafio da empresa (somente MANAGER)' })
@@ -123,16 +124,19 @@ export class InternalChallengesController {
         return this.svc.removeInternal(id, companyId);
     }
 
-
     @Put('status/:id')
     @Auth('EVALUATOR', 'MANAGER')
-    @ApiOperation({ summary: 'Atualiza o status (funil) de um desafio' })
+    @ApiOperation({ summary: 'Atualiza a etapa do funil de um desafio' })
     @ApiParam({ name: 'id', type: String, description: 'ID do desafio' })
-    @ApiQuery({ name: 'status', required: true, enum: FunnelStage, description: 'Novo status do funil' })
-    @ApiResponse({ status: 200, description: 'Status atualizado com sucesso' })
+    @ApiQuery({ name: 'funnelStage', required: false, enum: FunnelStage, description: 'Nova etapa do funil' })
+    @ApiResponse({ status: 200, description: 'Etapa do funil atualizados com sucesso' })
     @ApiResponse({ status: 403, description: 'Sem permissão para alterar status' })
     @ApiResponse({ status: 404, description: 'Desafio não encontrado' })
-    updateStatus(@Param('id') id: string, @Query('status') status: FunnelStage, @User('companyId') companyId: string) {
-        return this.svc.updateStatusInternal(id, status, companyId);
+    updateStatus(
+        @Param('id') id: string,
+        @Query('funnelStage') funnelStage: FunnelStage,
+        @User('companyId') companyId: string,
+    ) {
+        return this.svc.updateStatusInternal(id, funnelStage, companyId);
     }
 }

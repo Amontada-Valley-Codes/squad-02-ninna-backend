@@ -78,7 +78,7 @@ model PasswordReset {
 // 💡 CHALLENGES (Desafios e Funil de Inovação)
 // ======================================================
 model Challenge {
-  id          String      @id @default(uuid()) // ID único
+  id          String          @id @default(uuid()) // ID único
   companyId   String // FK da empresa criadora
   userId      String // FK do criador (usuário)
   name        String // Nome do desafio
@@ -86,10 +86,11 @@ model Challenge {
   description String // Descrição detalhada
   startDate   DateTime // Início
   endDate     DateTime // Fim
-  visibility  Visibility  @default(INTERNAL) // Público ou Interno
-  status      FunnelStage @default(IDEA_GENERATION) // Etapa do funil
-  createdAt   DateTime    @default(now()) // Criado em
-  updatedAt   DateTime    @updatedAt // Atualizado em
+  visibility  Visibility      @default(INTERNAL) // Público ou Interno
+  status      ChallengeStatus @default(ACTIVE) // Status do desafio
+  funnelStage FunnelStage     @default(IDEA_GENERATION) // Etapa do funil
+  createdAt   DateTime        @default(now()) // Criado em
+  updatedAt   DateTime        @updatedAt // Atualizado em
 
   // Relações
   company     Company                      @relation(fields: [companyId], references: [id], onDelete: Cascade)
@@ -109,6 +110,13 @@ enum FunnelStage {
   IDEATION
   DETAILED_SCREENING
   EXPERIMENTATION
+}
+
+enum ChallengeStatus {
+  ACTIVE // Ativo
+  INACTIVE // Desativado
+  EXPIRED // Expirado
+  PENDING // Pendente
 }
 
 // ======================================================
