@@ -37,15 +37,51 @@ export class StartupController {
     return this.startupService.create(createStartupDto);
   }
 
-  @Get()
-  @ApiOperation({ summary: 'Retorna todas as startups' })
+  // @Get()
+  // @ApiOperation({ summary: 'Retorna todas as startups' })
+  // @ApiResponse({
+  //   status: 200,
+  //   description: 'Lista de startups.',
+  //   type: [StartupResponseDto],
+  // })
+  // async findAll(): Promise<StartupResponseDto[]> {
+  //   return this.startupService.findAll();
+  // }
+
+ @Get()
+  @ApiOperation({
+    summary: 'Listar startups com paginação',
+    description:
+      'Retorna uma lista de startups, podendo informar número da página e limite de itens por página.',
+  })
+  @ApiQuery({
+    name: 'page',
+    required: false,
+    type: Number,
+    example: 1,
+    description: 'Número da página (padrão: 1)',
+  })
+  @ApiQuery({
+    name: 'limit',
+    required: false,
+    type: Number,
+    example: 10,
+    description: 'Quantidade de itens por página (padrão: 10)',
+  })
   @ApiResponse({
     status: 200,
-    description: 'Lista de startups.',
-    type: [StartupResponseDto],
+    description: 'Lista paginada de startups retornada com sucesso.',
+    // se você tiver um DTO de resposta, pode usar `type: StartupDto`
   })
-  async findAll(): Promise<StartupResponseDto[]> {
-    return this.startupService.findAll();
+  @ApiResponse({ status: 400, description: 'Parâmetros inválidos.' })
+  async findAll(
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+  ) {
+    const pageNumber = Number(page) || 1;
+    const limitNumber = Number(limit) || 10;
+
+    return await this.startupService.findAll(pageNumber, limitNumber);
   }
 
   @Get(':id')
