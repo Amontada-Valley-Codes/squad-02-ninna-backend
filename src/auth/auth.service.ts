@@ -128,11 +128,61 @@ export class AuthService {
       },
     });
 
-     this.logger.log('Admin global criado com sucesso!');
+    this.logger.log('Admin global criado com sucesso!');
   }
 
   async onModuleInit() {
     await this.seedAdmin();
+  }
+
+  async forgotPassword(dto: { email: string }) {
+    const user = await this.prisma.user.findUnique({ where: { email: dto.email } });
+    console.log(user);
+    
+
+    // 🔸 Retorna OK mesmo que não exista, pra não vazar informação
+    if (!user) {
+      return { message: 'Email inválido.' };
+    }
+
+    // Gera token de recuperação
+    const token = randomUUID();
+    const expiresAt = new Date(Date.now() + 1 * 60 * 60 * 1000); // 1 hora
+
+
+    // Armazena no banco (pode ser uma tabela passwordReset)
+    await this.prisma.passwordReset.upsert({
+      where: { userId: user.id },
+      update: { token, expiresAt },
+      create: { userId: user.id, token, expiresAt },
+    });
+
+    // Monta o link de redefinição (ajuste a URL do front)
+    const link = `http://localhost:3001/api/docs#/Auth/AuthController_resetPassword=${token}`;
+    await this.mailService.sendResetPasswordEmail(user.email, link);
+
+    return { message: 'Se o email existir, o link de recuperação será enviado.' };
+  }
+
+  async resetPassword(dto: { token: string; newPassword: string }) {
+    const record = await this.prisma.passwordReset.findUnique({
+      where: { token: dto.token },
+    });
+
+    if (!record) throw new BadRequestException('Token inválido');
+    if (record.expiresAt < new Date()) throw new BadRequestException('Token expirado');
+
+    // Atualiza a senha
+    const hashedPassword = await bcrypt.hash(dto.newPassword, 10);
+    await this.prisma.user.update({
+      where: { id: record.userId },
+      data: { password: hashedPassword },
+    });
+
+    // Invalida o token
+    await this.prisma.passwordReset.delete({ where: { id: record.id } });
+
+    return { message: 'Senha redefinida com sucesso' };
   }
 
 }

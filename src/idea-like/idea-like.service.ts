@@ -25,4 +25,11 @@ export class IdeaLikeService {
     const count = await this.prisma.ideaLike.count({ where: { ideaId } });
     return { ideaId, likes: count };
   }
+
+  async hasLiked(ideaId: string, userId: string) {
+  const like = await this.prisma.ideaLike.findUnique({
+    where: { ideaId_userId: { ideaId, userId } },
+  });
+  return { liked: !!like };
+}
 }

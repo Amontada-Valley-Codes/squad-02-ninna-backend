@@ -13,28 +13,61 @@ export class StartupService {
   constructor(private prisma: PrismaService) { }
 
   // Criar nova startup
- async create(createStartup: CreateStartupDto) {
-  const startupFound = await this.prisma.startup.findUnique({
-    where: { cnpj: createStartup.cnpj },
-  });
+  async create(createStartup: CreateStartupDto) {
+    const startupFound = await this.prisma.startup.findUnique({
+      where: { cnpj: createStartup.cnpj },
+    });
 
-  if (startupFound)
-    throw new ConflictException('CNPJ já vinculado a uma startup!');
+    if (startupFound)
+      throw new ConflictException('CNPJ já vinculado a uma startup!');
 
-  const newStartup = await this.prisma.startup.create({
-  data: {
-    ...createStartup,
+    const newStartup = await this.prisma.startup.create({
+      data: {
+        ...createStartup,
 
-  },
-});
+      },
+    });
 
-  return newStartup;
-}
+    return newStartup;
+  }
 
 
   // Retornar todas as startups
-  async findAll() {
-    return this.prisma.startup.findMany();
+  // async findAll() {
+  //   return this.prisma.startup.findMany();
+  // }
+
+  async findAll(page: number = 1, limit: number = 10) {
+    const skip = (page - 1) * limit;
+
+    // Busca os dados paginados
+    const startups = await this.prisma.startup.findMany({
+      skip,
+      take: limit,
+      orderBy: { createdAt: 'desc' }, // opcional
+    });
+
+    // Conta o total de registros
+    const total = await this.prisma.startup.count();
+
+    return {
+      data: startups,
+      total,
+      page,
+      limit,
+      totalPages: Math.ceil(total / limit),
+    };
+  }
+
+
+
+
+  async findOne(id: string) {
+    const startup = await this.prisma.startup.findUnique({ where: { id } });
+    if (!startup) {
+      throw new NotFoundException('Startup não encontrada');
+    }
+    return startup;
   }
 
   // Filtrar por segmento

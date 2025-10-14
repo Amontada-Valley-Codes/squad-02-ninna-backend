@@ -26,10 +26,25 @@ export class IdeaService {
   async findByChallenge(challengeId: string) {
     return this.prisma.idea.findMany({
       where: { challengeId },
-      include: {
-        author: true,
-        likes: true,
-        comments: true,
+      select: {
+        id: true,
+        title: true,
+        description: true,
+        createdAt: false,
+        updatedAt: false,
+        author: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            role: true,
+            companyId: true,
+            createdAt: false,
+            updatedAt: false,
+          },
+        },
+        likes: false,
+        comments: false,
       },
     });
   }
@@ -57,5 +72,23 @@ export class IdeaService {
       throw new ForbiddenException('Você não tem permissão para deletar esta ideia');
 
     return this.prisma.idea.delete({ where: { id } });
+  }
+
+
+  async getTopIdeas(limit) {
+    return this.prisma.idea.findMany({
+      include: {
+        _count: {
+          select: { comments: true, likes: true },
+        },
+        author: { select: { id: true, name: true } },
+        challenge: { select: { id: true, name: true } },
+      },
+      orderBy: [
+        { comments: { _count: 'desc' } },
+        { likes: { _count: 'desc' } },
+      ],
+      take: limit,
+    });
   }
 }

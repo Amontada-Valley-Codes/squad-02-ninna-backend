@@ -28,4 +28,14 @@ export class IdeaLikeController {
   async count(@Param('ideaId') ideaId: string) {
     return this.likeService.count(ideaId);
   }
+
+  @Get(':ideaId/status')
+  @Auth('COMMON', 'MANAGER')
+  @ApiOperation({ summary: 'Verifica se o usuário curtiu uma ideia' })
+  async hasLiked(
+    @Param('ideaId') ideaId: string,
+    @User('sub') userId: string,
+  ) {
+    return this.likeService.hasLiked(ideaId, userId);
+  }
 }

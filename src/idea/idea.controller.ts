@@ -1,5 +1,5 @@
-import { Controller, Post, Get, Put, Delete, Body, Param } from '@nestjs/common';
-import { ApiTags, ApiOperation } from '@nestjs/swagger';
+import { Controller, Post, Get, Put, Delete, Body, Param, Query } from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import { IdeaService } from './idea.service';
 import { CreateIdeaDto } from './dto/create-idea.dto';
 import { Auth, User } from 'src/auth/guard/auth.decorator';
@@ -47,8 +47,15 @@ export class IdeaController {
     @User('sub') userId: string,
     @User('role') role: string,
   ) {
-    console.log(role);
+    // console.log(role);
     
     return this.ideaService.remove(id, userId, role);
+  }
+
+  @Get('top')
+  @ApiOperation({ summary: 'Retorna as ideias mais comentadas e curtidas (ranking)' })
+  @ApiQuery({ name: 'limit', required: false, type: Number })
+  async getTopIdeas(@Query('limit') limit?: number) {
+    return this.ideaService.getTopIdeas(limit ?? 10);
   }
 }
