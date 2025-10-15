@@ -47,7 +47,6 @@ export class IdeaController {
     @User('sub') userId: string,
     @User('role') role: string,
   ) {
-    // console.log(role);
     
     return this.ideaService.remove(id, userId, role);
   }

@@ -32,7 +32,8 @@ export class AuthService {
       sub: user.id,
       email: user.email,
       role: user.role,
-      companyId: user.companyId
+      companyId: user.companyId,
+      status: user.status
     };
     return { access_token: this.jwt.sign(payload) };
   }
@@ -137,7 +138,6 @@ export class AuthService {
 
   async forgotPassword(dto: { email: string }) {
     const user = await this.prisma.user.findUnique({ where: { email: dto.email } });
-    console.log(user);
     
 
     // 🔸 Retorna OK mesmo que não exista, pra não vazar informação

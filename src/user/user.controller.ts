@@ -2,19 +2,23 @@ import {
   Controller,
   Get,
   Param,
-  Patch,
   Delete,
   Body,
-  NotFoundException,
+  Put,
+  UseInterceptors,
+  UploadedFile,
 } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiBody } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiBody, ApiConsumes } from '@nestjs/swagger';
 import { UserService } from './user.service';
 import { UpdateUserDto } from './dto/update-user.dto';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { Auth, User } from 'src/auth/guard/auth.decorator';
+import { UpdateUserWithImageDto } from './dto/update-user-with-image.dto';
 
 @ApiTags('Usuários') // Grupo no Swagger
 @Controller('users')
 export class UserController {
-  constructor(private readonly userService: UserService) {}
+  constructor(private readonly userService: UserService) { }
 
   // ✅ Listar todos os usuários
   @Get()
@@ -35,25 +39,31 @@ export class UserController {
   }
 
   // ✅ Listar todos os usuários de uma empresa específica
-  @Get('company/:companyId')
+  @Get('company/users')
+  @Auth('MANAGER')
   @ApiOperation({ summary: 'Lista todos os usuários de uma empresa específica' })
-  @ApiParam({ name: 'companyId', description: 'ID da empresa', example: 'abc123' })
   @ApiResponse({ status: 200, description: 'Usuários da empresa retornados com sucesso' })
   @ApiResponse({ status: 404, description: 'Empresa não encontrada' })
-  async findAllByCompany(@Param('companyId') companyId: string) {
+  async findAllByCompany(@User('companyId') companyId: string) {
     return this.userService.findAllByCompany(companyId);
   }
 
   // ✅ Atualizar um usuário
-  // @Patch(':id')
-  // @ApiOperation({ summary: 'Atualiza um usuário existente' })
-  // @ApiParam({ name: 'id', description: 'ID do usuário', example: '1b2c3d4e' })
-  // @ApiBody({ type: UpdateUserDto })
-  // @ApiResponse({ status: 200, description: 'Usuário atualizado com sucesso' })
-  // @ApiResponse({ status: 404, description: 'Usuário não encontrado' })
-  // async update(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto) {
-  //   return this.userService.update(id, updateUserDto);
-  // }
+  @Put(':id')
+  @UseInterceptors(FileInterceptor('newImage'))
+  @ApiOperation({ summary: 'Atualiza um usuário pelo ID' })
+  @ApiParam({ name: 'id', description: 'ID do usuário a ser atualizado' })
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({ type: UpdateUserWithImageDto })
+  @ApiResponse({ status: 200, description: 'Usuário atualizado com sucesso', type: User })
+  @ApiResponse({ status: 404, description: 'Usuário não encontrado' })
+  async update(
+    @Param('id') id: string,
+    @Body() updateUserDto: UpdateUserDto,
+    @UploadedFile() newImage?: Express.Multer.File,
+  ) {
+    return this.userService.update(id, updateUserDto, newImage);
+  }
 
   // ✅ Remover um usuário
   @Delete(':id')

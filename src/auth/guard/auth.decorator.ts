@@ -7,6 +7,7 @@ import {
 import { RolesGuard } from './roles.guard';
 import { AuthGuard } from './auth.guard';
 import { UserRole } from '@prisma/client';
+import { ActiveUserGuard } from './active.user.guard';
 
 export const ROLES_KEY = 'roles';
 
@@ -15,7 +16,7 @@ export const ROLES_KEY = 'roles';
 export function Auth(...roles: UserRole[]) {
   return applyDecorators(
     SetMetadata(ROLES_KEY, roles),
-    UseGuards(AuthGuard, RolesGuard),
+    UseGuards(AuthGuard, RolesGuard, ActiveUserGuard),
     ApiBearerAuth('JWT-auth'),
     ApiUnauthorizedResponse({ description: 'Token ausente ou inválido' }),
     ApiForbiddenResponse({ description: 'Permissão insuficiente para acessar o recurso' }),

@@ -41,14 +41,12 @@ export class EmpresaService {
   }
 
   async createCompanyWithManager(adminId, dto: CreateCompanyAndManagerDto) {
-    // console.log(dto);
     
     // Verifica se quem chamou é Admin
     const admin = await this.prisma.user.findUnique({ where: { id: adminId } });
     if (!admin || admin.role !== 'ADMIN') {
       throw new ForbiddenException('Somente o Admin global pode criar empresas');
     }
-    // console.log(dto.managerPassword);
     
     const passwordHash = await bcrypt.hash(dto.managerPassword, 10);
 
