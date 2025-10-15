@@ -85,7 +85,6 @@ export class InternalChallengesController {
         @Query('funnelStage') funnelStage: FunnelStage,
         @User('companyId') companyId: string,
     ) {
-        console.log(companyId);
         
         return this.svc.allStatusInternal(status, funnelStage, companyId);
     }

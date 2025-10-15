@@ -6,14 +6,12 @@ import {
   Body,
   Put,
   UseInterceptors,
-  UploadedFiles,
   UploadedFile,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiBody, ApiConsumes } from '@nestjs/swagger';
 import { UserService } from './user.service';
 import { UpdateUserDto } from './dto/update-user.dto';
-import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
-import { memoryStorage } from "multer";
+import { FileInterceptor } from '@nestjs/platform-express';
 import { Auth, User } from 'src/auth/guard/auth.decorator';
 import { UpdateUserWithImageDto } from './dto/update-user-with-image.dto';
 
@@ -41,10 +39,9 @@ export class UserController {
   }
 
   // ✅ Listar todos os usuários de uma empresa específica
-  @Get('company')
+  @Get('company/users')
   @Auth('MANAGER')
   @ApiOperation({ summary: 'Lista todos os usuários de uma empresa específica' })
-  @ApiParam({ name: 'companyId', description: 'ID da empresa', example: 'abc123' })
   @ApiResponse({ status: 200, description: 'Usuários da empresa retornados com sucesso' })
   @ApiResponse({ status: 404, description: 'Empresa não encontrada' })
   async findAllByCompany(@User('companyId') companyId: string) {

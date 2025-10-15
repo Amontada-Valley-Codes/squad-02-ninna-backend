@@ -32,8 +32,9 @@ model User {
   email     String   @unique // Email único
   password  String // Senha (hash)
   role      UserRole // Papel do usuário
-  phone     String?
+  phone     String? // Telefone (opcional)
   pictures  Json? // URLs das fotos do usuário
+  status    UserStatus @default(ACTIVE) // Status do usuário
   createdAt DateTime @default(now()) // Criado em
   updatedAt DateTime @updatedAt // Atualizado em
 
@@ -51,6 +52,12 @@ enum UserRole {
   EVALUATOR
   MANAGER
   ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  // PENDING
 }
 
 model Invite {
