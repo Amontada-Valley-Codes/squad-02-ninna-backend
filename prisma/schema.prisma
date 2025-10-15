@@ -32,6 +32,8 @@ model User {
   email     String   @unique // Email único
   password  String // Senha (hash)
   role      UserRole // Papel do usuário
+  phone     String?
+  pictures  String[] @default([]) // URLs das fotos do usuário
   createdAt DateTime @default(now()) // Criado em
   updatedAt DateTime @updatedAt // Atualizado em
 
