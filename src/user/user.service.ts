@@ -13,13 +13,16 @@ export class UserService {
   ) { }
 
   async findAll() {
-    const users = await this.prisma.user.findMany();
+    const users = await this.prisma.user.findMany({
+      select: { name: true, email: true, role: true, phone: true }
+    });
     return users;
   }
 
   async findOne(id: string) {
     const user = await this.prisma.user.findUnique({
       where: { id },
+      select: { name: true, email: true, role: true, phone: true }
     });
     if (!user) throw new NotFoundException('Usuário não encontrado!');
     return user;
@@ -28,12 +31,23 @@ export class UserService {
   async findAllByCompany(companyId: string) {
     const company = await this.prisma.company.findUnique({
       where: { id: companyId },
-      include: { users: true },
-    })
+      select: {
+        users: {
+          select: {
+            name: true,
+            email: true,
+            role: true,
+            phone: true
+          }
+        }
+      },
+    });
+
     if (!company) throw new NotFoundException('Companhia não encontrada!');
 
     return company.users;
   }
+
 
   async update(id: string, updateUserDto: UpdateUserDto, newImage?: Express.Multer.File) {
     const user = await this.prisma.user.findUnique({ where: { id } });
