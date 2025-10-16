@@ -2,13 +2,16 @@
 CREATE TYPE "public"."UserRole" AS ENUM ('COMMON', 'EVALUATOR', 'MANAGER', 'ADMIN');
 
 -- CreateEnum
+CREATE TYPE "public"."UserStatus" AS ENUM ('ACTIVE', 'INACTIVE');
+
+-- CreateEnum
 CREATE TYPE "public"."Visibility" AS ENUM ('PUBLIC', 'INTERNAL');
 
 -- CreateEnum
 CREATE TYPE "public"."FunnelStage" AS ENUM ('IDEA_GENERATION', 'PRE_SCREENING', 'IDEATION', 'DETAILED_SCREENING', 'EXPERIMENTATION');
 
 -- CreateEnum
-CREATE TYPE "public"."ChallengeStatus" AS ENUM ('ACTIVE', 'INACTIVE', 'EXPIRED');
+CREATE TYPE "public"."ChallengeStatus" AS ENUM ('ACTIVE', 'INACTIVE', 'EXPIRED', 'PENDING');
 
 -- CreateEnum
 CREATE TYPE "public"."StartupStage" AS ENUM ('IDEATION', 'OPERATION', 'TRACTION', 'SCALE');
@@ -42,6 +45,9 @@ CREATE TABLE "public"."User" (
     "email" TEXT NOT NULL,
     "password" TEXT NOT NULL,
     "role" "public"."UserRole" NOT NULL,
+    "phone" TEXT,
+    "pictures" JSONB,
+    "status" "public"."UserStatus" NOT NULL DEFAULT 'ACTIVE',
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
 
