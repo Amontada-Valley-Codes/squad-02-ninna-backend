@@ -12,6 +12,11 @@ export class IdeaCommentService {
         ...dto,
         userId,
       },
+      include: {
+        user: {
+          select: { name: true, pictures: true }
+        }
+      }
     });
   }
 
@@ -30,6 +35,7 @@ async findByIdea(ideaId: string) {
           email: true,
           role: true,
           companyId: true,
+          pictures: true,
         },
       },
     },
@@ -49,6 +55,11 @@ async findByIdea(ideaId: string) {
     return this.prisma.ideaComment.update({
       where: { id: commentId },
       data: { ...dto },
+      include: {
+        user: {
+          select: { name: true, pictures: true }
+        }
+      }
     });
   }
 

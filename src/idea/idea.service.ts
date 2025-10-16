@@ -19,6 +19,11 @@ export class IdeaService {
         userId,
         companyId,
       },
+      include: {
+        author: {
+          select: {name: true, pictures: true}
+        }
+      }
     });
   }
 
@@ -39,8 +44,7 @@ export class IdeaService {
             email: true,
             role: true,
             companyId: true,
-            createdAt: false,
-            updatedAt: false,
+            pictures: true,
           },
         },
         likes: false,
@@ -60,6 +64,11 @@ export class IdeaService {
     return this.prisma.idea.update({
       where: { id },
       data: dto,
+      include: {
+        author: {
+          select: { name: true, pictures: true }
+        }
+      } 
     });
   }
 
@@ -81,7 +90,7 @@ export class IdeaService {
         _count: {
           select: { comments: true, likes: true },
         },
-        author: { select: { id: true, name: true } },
+        author: { select: { id: true, name: true, pictures: true } },
         challenge: { select: { id: true, name: true } },
       },
       orderBy: [
