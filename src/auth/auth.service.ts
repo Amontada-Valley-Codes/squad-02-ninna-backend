@@ -70,7 +70,8 @@ export class AuthService {
       },
     });
 
-    const link = `http://localhost:3001/api/docs#/auth/AuthController_registerInvite=${token}`;
+    // const link = `http://localhost:3001/api/docs#/auth/AuthController_registerInvite=${token}`;
+    const link = `http://localhost:3000/signinInvite?token=${token}`;
     await this.mailService.sendInviteEmail(dto.email, link);
 
     return { message: 'Convite enviado com sucesso' };
@@ -158,7 +159,8 @@ export class AuthService {
     });
 
     // Monta o link de redefinição (ajuste a URL do front)
-    const link = `http://localhost:3001/api/docs#/Auth/AuthController_resetPassword=${token}`;
+    // const link = `http://localhost:3001/api/docs#/Auth/AuthController_resetPassword=${token}`;
+    const link = `http://localhost:3000/signinInvite?token=${token}`;
     await this.mailService.sendResetPasswordEmail(user.email, link);
 
     return { message: 'Se o email existir, o link de recuperação será enviado.' };
