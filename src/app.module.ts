@@ -11,10 +11,11 @@ import { IdeaCommentModule } from './idea-comment/idea-comment.module';
 import { IdeaLikeModule } from './idea-like/idea-like.module';
 import { SeedTestModule } from './seed_test/seed_test.module';
 import { UserModule } from './user/user.module';
+import { ChecklistModule } from './checklist/checklist.module';
 
 
 @Module({
-  imports: [PrismaModule, AuthModule, ChallengesModule, EmpresasModule, StartupModule, IdeaModule, IdeaCommentModule, IdeaLikeModule, SeedTestModule, UserModule],
+  imports: [PrismaModule, AuthModule, ChallengesModule, EmpresasModule, StartupModule, IdeaModule, IdeaCommentModule, IdeaLikeModule, SeedTestModule, UserModule, ChecklistModule],
   controllers: [AppController],
   providers: [AppService],
 })
