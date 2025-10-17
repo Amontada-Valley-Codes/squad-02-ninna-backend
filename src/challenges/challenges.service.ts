@@ -3,7 +3,7 @@ import { ChallengeStatus, FunnelStage, Visibility } from "@prisma/client";
 import { PrismaService } from "src/prisma/prisma.service";
 import { CreateChallengeDto } from "./dto/create-challenge.dto";
 import { UpdateChallengeDto } from "./dto/update-challenge.dto";
-
+import { Prisma } from '@prisma/client';
 @Injectable()
 export class ChallengesService {
   constructor(private prisma: PrismaService) { }
@@ -186,4 +186,101 @@ export class ChallengesService {
 
     return { data: challenges, total, page, limit };
   }
+
+async findChallenges(companyId: string, visibility?: 'INTERNAL' | 'PUBLIC' | 'ALL') {
+  const visibilityFilter = visibility && visibility !== 'ALL' ? visibility : undefined;
+
+  const challenges = await this.prisma.challenge.findMany({
+    where: {
+      companyId,
+      ...(visibilityFilter ? { visibility: visibilityFilter } : {}),
+    },
+    include: {
+      company: { select: { name: true } },
+    },
+    orderBy: {
+      startDate: 'desc',
+    },
+  });
+
+  return challenges.map(ch => ({
+    ...ch,
+    companyName: ch.company?.name || null,
+    company: undefined,
+  }));
+}
+
+async findAllPublicChallenges() {
+    return this.prisma.challenge.findMany({
+      where: { visibility: Visibility.PUBLIC },
+      orderBy: { createdAt: 'desc' },
+    });
+  }
+
+async findPublicChallengesByName(name?: string) {
+  const trimmedName = name?.trim();
+
+  if (!trimmedName || trimmedName.length < 5) {
+    // Se não tiver pelo menos 5 letras, retorna vazio ou lança erro
+    return [];
+    // ou: throw new BadRequestException('Informe pelo menos 5 letras do nome do desafio');
+  }
+
+  const challenges = await this.prisma.challenge.findMany({
+    where: {
+      visibility: 'PUBLIC',
+      name: {
+        contains: trimmedName, // busca parcial
+        mode: Prisma.QueryMode.insensitive, // case-insensitive
+      },
+    },
+    include: {
+      company: { select: { name: true } },
+    },
+    orderBy: {
+      startDate: 'desc',
+    },
+  });
+
+  return challenges.map(ch => ({
+    ...ch,
+    companyName: ch.company?.name || null,
+    company: undefined,
+  }));
+}
+
+async findInternalChallengesByName(companyId: string, name?: string) {
+  const trimmedName = name?.trim();
+
+  if (!trimmedName || trimmedName.length < 5) {
+    // Se o nome não tiver pelo menos 5 letras, retorna vazio ou lança erro
+    return [];
+    // ou: throw new BadRequestException('Informe pelo menos 5 letras do nome do desafio');
+  }
+
+  const challenges = await this.prisma.challenge.findMany({
+    where: {
+      companyId,
+      visibility: 'INTERNAL',
+      name: {
+        contains: trimmedName, // busca parcial
+        mode: Prisma.QueryMode.insensitive, // case-insensitive
+      },
+    },
+    include: {
+      company: { select: { name: true } },
+    },
+    orderBy: {
+      startDate: 'desc',
+    },
+  });
+
+  return challenges.map(ch => ({
+    ...ch,
+    companyName: ch.company?.name || null,
+    company: undefined,
+  }));
+}
+
+
 }

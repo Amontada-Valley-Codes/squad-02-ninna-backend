@@ -3,6 +3,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/
 import { ChallengesService } from './challenges.service';
 import { ChallengeResponseDto } from './dto/challenge-response.dto';
 import { PaginatedChallengesDto } from './dto/ChallengeResponseDto';
+import { Auth } from 'src/auth/guard/auth.decorator';
 
 @ApiTags('public/challenges')
 @Controller('public/challenges')
@@ -40,5 +41,44 @@ export class PublicChallengesController {
         const challenge = await this.svc.findOnePublic(id);
         if (!challenge) throw new NotFoundException('Desafio público não encontrado');
         return challenge;
+    }
+
+    @Get('/company/challenges')
+    // @Auth('MANAGER', 'COMMON', 'EVALUATOR')
+    @ApiOperation({
+        summary: 'Listar todos os desafios públicos',
+        description: 'Retorna todos os desafios com visibilidade PUBLIC, de todas as empresas.',
+    })
+    @ApiResponse({
+        status: 200,
+        description: 'Lista de desafios públicos retornada com sucesso.',
+        type: [ChallengeResponseDto],
+    })
+    @ApiResponse({
+        status: 401,
+        description: 'Não autorizado. Token inválido ou ausente.',
+    })
+    async getPublicChallenges() {
+        return this.svc.findAllPublicChallenges();
+    }
+
+    @Get('public/name/challenges')
+    @ApiOperation({
+        summary: 'Lista desafios públicos por nome',
+        description: 'Retorna todos os desafios com aquele nome',
+    })
+    @ApiQuery({
+        name: 'name',
+        required: false,
+        description: 'Filtrar desafios públicos pelo nome',
+    })
+    async getPublicChallengesByName(@Query('name') name?: string) {
+        const challenges = await this.svc.findPublicChallengesByName(name);
+
+        if (!challenges || challenges.length === 0) {
+            return { message: 'Nenhum desafio público encontrado com esse nome' };
+        }
+
+        return challenges;
     }
 }
