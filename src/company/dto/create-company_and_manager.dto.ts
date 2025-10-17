@@ -24,12 +24,12 @@ export class CreateCompanyAndManagerDto {
   @IsString()
   description?: string;
 
-  @ApiProperty({
-    description: 'Nome do gerente',
-    example: 'João Silva',
-  })
-  @IsString()
-  managerName: string;
+  // @ApiProperty({
+  //   description: 'Nome do gerente',
+  //   example: 'João Silva',
+  // })
+  // @IsString()
+  // managerName: string;
 
   @ApiProperty({
     description: 'E-mail do gerente',
@@ -38,12 +38,12 @@ export class CreateCompanyAndManagerDto {
   @IsEmail()
   managerEmail: string;
 
-  @ApiProperty({
-    description: 'Senha do gerente (mínimo 6 caracteres)',
-    example: '12345678',
-  })
-  @IsString()
-  @MinLength(6)
-  managerPassword: string;
+  // @ApiProperty({
+  //   description: 'Senha do gerente (mínimo 6 caracteres)',
+  //   example: '12345678',
+  // })
+  // @IsString()
+  // @MinLength(6)
+  // managerPassword: string;
 }
 
