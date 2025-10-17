@@ -5,11 +5,12 @@ import { CreateEmpresaDto } from './dto/create-empresa.dto';
 import { UpdateEmpresaDto } from './dto/update-empresa.dto';
 import { Auth, User } from 'src/auth/guard/auth.decorator';
 import { CreateCompanyAndManagerDto } from './dto/create-company_and_manager.dto';
+import { CreateCompanyWithManagerResponseDto } from './dto/create-company-with-manager-response.dto';
 
 @ApiTags('company')
 @Controller('empresas')
 export class EmpresaController {
-  constructor(private readonly empresaService: EmpresaService) {}
+  constructor(private readonly empresaService: EmpresaService) { }
 
   // Listar todas as empresas
   @Get()
@@ -64,7 +65,7 @@ export class EmpresaController {
   @Post('with-manager')
   @Auth('ADMIN')
   @ApiOperation({ summary: 'Cria uma empresa com gerente inicial' })
-  @ApiResponse({ status: 201, description: 'Empresa criada com sucesso' })
+  @ApiResponse({ status: 201, type: CreateCompanyWithManagerResponseDto, description: 'Empresa criada com sucesso' })
   @ApiResponse({ status: 403, description: 'Somente Admin global pode criar empresas' })
   async createCompany(
     @Body() dto: CreateCompanyAndManagerDto,
