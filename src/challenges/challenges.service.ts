@@ -22,7 +22,7 @@ export class ChallengesService {
         description: dto.description,
         startDate,
         endDate,
-        visibility: dto.visibility ?? Visibility.INTERNAL,
+        visibility: Visibility.INTERNAL,
         companyId,
         userId,
       },
@@ -252,7 +252,7 @@ async findPublicChallengesByName(name?: string) {
 async findInternalChallengesByName(companyId: string, name?: string) {
   const trimmedName = name?.trim();
 
-  if (!trimmedName || trimmedName.length < 5) {
+  if (!trimmedName || trimmedName.length <= 3) {
     // Se o nome não tiver pelo menos 5 letras, retorna vazio ou lança erro
     return [];
     // ou: throw new BadRequestException('Informe pelo menos 5 letras do nome do desafio');

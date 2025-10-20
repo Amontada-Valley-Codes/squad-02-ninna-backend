@@ -39,7 +39,7 @@ export class InternalChallengesController {
   }
 
 
-  @Get('internal/search')
+  @Get('internal/search')  // olhar 
   @Auth('EVALUATOR', 'MANAGER', 'COMMON')
   @ApiResponse({
     status: 200,
@@ -51,18 +51,13 @@ export class InternalChallengesController {
     description: 'Retorna todos os desafios com aquele nome',
   })
   @ApiQuery({
-    name: 'companyId',
-    required: true,
-    description: 'ID da empresa para filtrar os desafios',
-  })
-  @ApiQuery({
     name: 'name',
     required: true,
     description: 'Pelo menos 5 letras do nome do desafio',
   })
   async getInternalChallengesByName(
-    @Query('companyId') companyId: string,
     @Query('name') name: string,
+    @User('companyId') companyId: string,
   ) {
     const challenges = await this.svc.findInternalChallengesByName(companyId, name);
 
@@ -74,7 +69,7 @@ export class InternalChallengesController {
   }
 
 
-  @Get('internal/company/challenges')
+  @Get('internal/company/challenges')  // olhar 
   @ApiResponse({
     status: 200,
     description: 'Lista de desafios internos retornada com sucesso.',
@@ -86,18 +81,13 @@ export class InternalChallengesController {
   })
   @Auth('EVALUATOR', 'MANAGER', 'COMMON')
   @ApiQuery({
-    name: 'companyId',
-    required: true,
-    description: 'ID da empresa para filtrar os desafios',
-  })
-  @ApiQuery({
     name: 'visibility',
     required: false,
     enum: ['INTERNAL', 'PUBLIC', 'ALL'], // adiciona ALL
     description: 'Tipo de desafio: INTERNAL, PUBLIC ou ALL',
   })
   async getChallenges(
-    @Query('companyId') companyId: string,
+    @User('companyId') companyId: string,
     @Query('visibility') visibility?: 'INTERNAL' | 'PUBLIC' | 'ALL', // atualiza o tipo
   ) {
     const challenges = await this.svc.findChallenges(companyId, visibility);
