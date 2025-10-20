@@ -115,7 +115,7 @@ export class InternalChallengesController {
     return this.svc.findOneInternal(id, companyId);
   }
 
-  @Get('status/funnelStage')
+  @Get('status/funnelStage')  // olhar
   @Auth('COMMON', 'EVALUATOR', 'MANAGER')
   @ApiOperation({ summary: 'Lista desafios filtrando por status do desafio ou etapa do funil' })
   @ApiQuery({ name: 'status', required: false, enum: ChallengeStatus, description: 'Status do desafio (ACTIVE, INACTIVE, EXPIRED, PENDING)' })
