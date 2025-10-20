@@ -8,10 +8,15 @@ import { CommentBodyDto } from './dto/update-idea-comment-body.dto';
 @ApiTags('idea-comments')
 @Controller('idea-comments')
 export class IdeaCommentController {
-  constructor(private readonly commentService: IdeaCommentService) {}
+  constructor(private readonly commentService: IdeaCommentService) { }
 
   @Post()
   @Auth('COMMON', 'MANAGER', 'EVALUATOR')
+  @ApiResponse({
+    status: 201,
+    description: 'Comentário criado com sucesso.',
+    type: CreateIdeaCommentDto
+  })
   @ApiOperation({ summary: 'Cria um comentário em uma ideia' })
   async create(
     @Body() dto: CreateIdeaCommentDto,
@@ -22,6 +27,11 @@ export class IdeaCommentController {
 
   @Get('idea/:ideaId')
   @Auth('COMMON', 'MANAGER', 'EVALUATOR')
+  @ApiResponse({
+    status: 200,
+    description: 'Comentários listados com sucesso.',
+    type: [CreateIdeaCommentDto],
+  })  
   @ApiOperation({ summary: 'Lista comentários de uma ideia' })
   @ApiParam({ name: 'ideaId', description: 'ID da ideia' })
   async findByIdea(@Param('ideaId') ideaId: string) {
@@ -30,6 +40,11 @@ export class IdeaCommentController {
 
   @Put(':id')
   @Auth('COMMON', 'MANAGER')
+  @ApiResponse({
+    status: 200,
+    description: 'Comentário atualizado com sucesso.',
+    type: CreateIdeaCommentDto,
+  })
   @ApiOperation({ summary: 'Atualiza um comentário' })
   @ApiParam({ name: 'id', description: 'ID do comentário' })
   @ApiResponse({ status: 200, description: 'Comentário atualizado com sucesso' })
@@ -45,6 +60,11 @@ export class IdeaCommentController {
 
   @Delete(':id')
   @Auth('COMMON', 'MANAGER')
+  @ApiResponse({
+    status: 200,
+    description: 'Comentário removido com sucesso.',
+    type: CreateIdeaCommentDto,
+  })
   @ApiOperation({ summary: 'Remove um comentário' })
   @ApiParam({ name: 'id', description: 'ID do comentário' })
   @ApiResponse({ status: 200, description: 'Comentário removido com sucesso' })

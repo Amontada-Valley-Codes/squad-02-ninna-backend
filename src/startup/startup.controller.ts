@@ -18,7 +18,7 @@ import { StartupResponseDto } from './dto/startup-response.dto';
 @ApiTags('Startups')
 @Controller('startup')
 export class StartupController {
-  constructor(private readonly startupService: StartupService) {}
+  constructor(private readonly startupService: StartupService) { }
 
   @Post()
   @ApiOperation({ summary: 'Cria uma nova startup' })
@@ -48,7 +48,12 @@ export class StartupController {
   //   return this.startupService.findAll();
   // }
 
- @Get()
+  @Get()
+   @ApiResponse({
+    status: 200,
+    description: 'Lista paginada de startups retornada com sucesso.',
+    type: [StartupResponseDto],
+  })
   @ApiOperation({
     summary: 'Listar startups com paginação',
     description:
@@ -166,6 +171,7 @@ export class StartupController {
   @ApiResponse({
     status: 200,
     description: 'Startup removida com sucesso.',
+    type: StartupResponseDto,
   })
   @ApiResponse({ status: 404, description: 'ID não localizado.' })
   async remove(@Param('id') id: string): Promise<{ message: string }> {

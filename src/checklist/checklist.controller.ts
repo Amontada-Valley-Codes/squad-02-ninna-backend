@@ -14,7 +14,7 @@ export class ChecklistController {
   @Post()
   @ApiOperation({ summary: 'Criar novo checklist (pode ser vazio)' })
   @ApiBody({ type: CreateChecklistDto })
-  @ApiResponse({ status: 201, description: 'Checklist criado com sucesso.' })
+  @ApiResponse({ status: 201, description: 'Checklist criado com sucesso.', type: CreateChecklistDto })
   create(@Body() dto: CreateChecklistDto) {
     return this.checklistService.create(dto);
   }
@@ -22,7 +22,7 @@ export class ChecklistController {
   // Listar todos os checklists
   @Get()
   @ApiOperation({ summary: 'Listar todos os checklists' })
-  @ApiResponse({ status: 200, description: 'Lista de checklists.' })
+  @ApiResponse({ status: 200, description: 'Lista de checklists.', type: [CreateChecklistDto] })
   findAll() {
     return this.checklistService.findAll();
   }
@@ -31,7 +31,7 @@ export class ChecklistController {
   @Get(':id')
   @ApiOperation({ summary: 'Obter checklist pelo ID' })
   @ApiParam({ name: 'id', description: 'ID do checklist', example: 'uuid-do-checklist' })
-  @ApiResponse({ status: 200, description: 'Checklist encontrado.' })
+  @ApiResponse({ status: 200, description: 'Checklist encontrado.', type: CreateChecklistDto })
   @ApiResponse({ status: 404, description: 'Checklist não encontrado.' })
   findOne(@Param('id') id: string) {
     return this.checklistService.findOne(id);
@@ -42,7 +42,7 @@ export class ChecklistController {
   @ApiOperation({ summary: 'Atualizar checklist (opcionalmente com itens)' })
   @ApiParam({ name: 'id', description: 'ID do checklist', example: 'uuid-do-checklist' })
   @ApiBody({ type: UpdateChecklistDto })
-  @ApiResponse({ status: 200, description: 'Checklist atualizado com sucesso.' })
+  @ApiResponse({ status: 200, description: 'Checklist atualizado com sucesso.', type: UpdateChecklistDto })
   @ApiResponse({ status: 404, description: 'Checklist não encontrado.' })
   update(@Param('id') id: string, @Body() dto: UpdateChecklistDto) {
     return this.checklistService.update(id, dto);
@@ -52,7 +52,7 @@ export class ChecklistController {
   @Delete(':id')
   @ApiOperation({ summary: 'Remover checklist completo' })
   @ApiParam({ name: 'id', description: 'ID do checklist', example: 'uuid-do-checklist' })
-  @ApiResponse({ status: 200, description: 'Checklist removido com sucesso.' })
+  @ApiResponse({ status: 200, description: 'Checklist removido com sucesso.', type: CreateChecklistDto })
   @ApiResponse({ status: 404, description: 'Checklist não encontrado.' })
   remove(@Param('id') id: string) {
     return this.checklistService.remove(id);

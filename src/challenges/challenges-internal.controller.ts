@@ -14,6 +14,7 @@ import { ChallengeResponseDto } from './dto/challenge-response.dto';
 import { ChallengeStatus, FunnelStage } from '@prisma/client';
 import { Auth, User } from 'src/auth/guard/auth.decorator';
 import { PaginatedChallengesDto } from './dto/ChallengeResponseDto';
+import { ChallengeResponsePrivateDto } from './dto/challengeResponsePrivat.dto';
 
 @ApiTags('Internal/challenges')
 @Controller('internal/challenges')
@@ -36,10 +37,15 @@ export class InternalChallengesController {
   ) {
     return this.svc.create(dto, companyId, userId);
   }
-  
+
 
   @Get('internal/search')
   @Auth('EVALUATOR', 'MANAGER', 'COMMON')
+  @ApiResponse({
+    status: 200,
+    description: 'Lista de desafios internos retornada com sucesso.',
+    type: [ChallengeResponsePrivateDto],
+  })
   @ApiOperation({
     summary: 'Lista desafios internos por nome',
     description: 'Retorna todos os desafios com aquele nome',
@@ -69,6 +75,11 @@ export class InternalChallengesController {
 
 
   @Get('internal/company/challenges')
+  @ApiResponse({
+    status: 200,
+    description: 'Lista de desafios internos retornada com sucesso.',
+    type: [ChallengeResponsePrivateDto],
+  })
   @ApiOperation({
     summary: 'Lista desafios por empresa e visibilidade',
     description: 'Retorna todos os desafios com visibilidade INTERNAL ou PUBLIC, de uma empresa específica.',
@@ -169,6 +180,11 @@ export class InternalChallengesController {
 
   @Put('status/:id')
   @Auth('EVALUATOR', 'MANAGER')
+  @ApiResponse({
+    status: 200,
+    description: 'Lista de desafios internos retornada com sucesso.',
+    type: [ChallengeResponsePrivateDto],
+  })
   @ApiOperation({ summary: 'Atualiza a etapa do funil de um desafio' })
   @ApiParam({ name: 'id', type: String, description: 'ID do desafio' })
   @ApiQuery({ name: 'funnelStage', required: false, enum: FunnelStage, description: 'Nova etapa do funil' })

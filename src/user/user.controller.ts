@@ -14,6 +14,7 @@ import { UpdateUserDto } from './dto/update-user.dto';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { Auth, User } from 'src/auth/guard/auth.decorator';
 import { UpdateUserWithImageDto } from './dto/update-user-with-image.dto';
+import { CreateUserDto } from './dto/create-user.dto';
 
 @ApiTags('Usuários') // Grupo no Swagger
 @Controller('users')
@@ -23,7 +24,11 @@ export class UserController {
   // ✅ Listar todos os usuários
   @Get()
   @ApiOperation({ summary: 'Lista todos os usuários cadastrados' })
-  @ApiResponse({ status: 200, description: 'Lista retornada com sucesso' })
+  @ApiResponse({
+    status: 200,
+    description: 'Lista retornada com sucesso',
+    type: [CreateUserDto]
+  })
   async findAll() {
     return this.userService.findAll();
   }
@@ -32,7 +37,7 @@ export class UserController {
   @Get(':id')
   @ApiOperation({ summary: 'Busca um usuário pelo ID' })
   @ApiParam({ name: 'id', description: 'ID do usuário', example: '1b2c3d4e' })
-  @ApiResponse({ status: 200, description: 'Usuário encontrado' })
+  @ApiResponse({ status: 200, description: 'Usuário encontrado', type: CreateUserDto })
   @ApiResponse({ status: 404, description: 'Usuário não encontrado' })
   async findOne(@Param('id') id: string) {
     return this.userService.findOne(id);
@@ -42,7 +47,7 @@ export class UserController {
   @Get('company/users')
   @Auth('MANAGER')
   @ApiOperation({ summary: 'Lista todos os usuários de uma empresa específica' })
-  @ApiResponse({ status: 200, description: 'Usuários da empresa retornados com sucesso' })
+  @ApiResponse({ status: 200, description: 'Usuários da empresa retornados com sucesso', type: [CreateUserDto] })
   @ApiResponse({ status: 404, description: 'Empresa não encontrada' })
   async findAllByCompany(@User('companyId') companyId: string) {
     return this.userService.findAllByCompany(companyId);
@@ -69,7 +74,7 @@ export class UserController {
   @Delete(':id')
   @ApiOperation({ summary: 'Remove um usuário pelo ID' })
   @ApiParam({ name: 'id', description: 'ID do usuário', example: '1b2c3d4e' })
-  @ApiResponse({ status: 200, description: 'Usuário removido com sucesso' })
+  @ApiResponse({ status: 200, description: 'Usuário removido com sucesso', type: CreateUserDto })
   @ApiResponse({ status: 404, description: 'Usuário não encontrado' })
   async remove(@Param('id') id: string) {
     return this.userService.remove(id);

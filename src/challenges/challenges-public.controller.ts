@@ -63,6 +63,11 @@ export class PublicChallengesController {
     }
 
     @Get('public/name/challenges')
+    @ApiResponse({
+        status: 200,
+        description: 'Lista de desafios públicos retornada com sucesso.',
+        type: [ChallengeResponseDto],
+    })
     @ApiOperation({
         summary: 'Lista desafios públicos por nome',
         description: 'Retorna todos os desafios com aquele nome',

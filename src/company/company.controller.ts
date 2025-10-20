@@ -6,6 +6,7 @@ import { UpdateEmpresaDto } from './dto/update-empresa.dto';
 import { Auth, User } from 'src/auth/guard/auth.decorator';
 import { CreateCompanyAndManagerDto } from './dto/create-company_and_manager.dto';
 import { CreateCompanyWithManagerResponseDto } from './dto/create-company-with-manager-response.dto';
+import { create } from 'domain';
 
 @ApiTags('company')
 @Controller('empresas')
@@ -51,6 +52,7 @@ export class EmpresaController {
   // Deletar empresa
   @Delete(':id')
   @Auth('ADMIN', 'MANAGER')
+  @ApiResponse({ status: 200, description: 'Empresa Deletada', type: CreateEmpresaDto })
   @ApiOperation({ summary: 'Deleta empresa pelo ID' })
   @ApiParam({ name: 'id', type: String })
   @ApiResponse({ status: 200, description: 'Empresa deletada' })
