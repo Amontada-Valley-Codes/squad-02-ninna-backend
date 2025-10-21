@@ -34,15 +34,11 @@ export class IdeaCommentController {
   })
   @ApiOperation({ summary: 'Lista comentários de uma ideia' })
   @ApiParam({ name: 'ideaId', description: 'ID da ideia' })
-  @ApiQuery({ name: 'page', required: false, description: 'Número da página', example: 1 })
-  @ApiQuery({ name: 'limit', required: false, description: 'Quantidade de itens por página', example: 10 })
   async findByIdea(
     @Param('ideaId') ideaId: string,
-    @Query('page') page: number,
-    @Query('limit') limit: number,
   ) {
 
-    return this.commentService.findByIdea(ideaId, page, limit);
+    return this.commentService.findByIdea(ideaId);
   }
 
 

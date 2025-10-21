@@ -263,10 +263,24 @@ export class ChallengesService {
    * @param visibility Filtro de visibilidade ('INTERNAL' | 'PUBLIC' | 'ALL')
    * @returns Lista de desafios
    */
-  async findChallenges(companyId: string, visibility?: 'INTERNAL' | 'PUBLIC' | 'ALL') {
-    const visibilityFilter = visibility && visibility !== 'ALL' ? visibility : undefined;
+ // Service
+async findChallenges(
+  companyId: string,
+  visibility?: 'INTERNAL' | 'PUBLIC' | 'ALL',
+  page = 1,
+  pageSize = 10,
+) {
+  const visibilityFilter = visibility && visibility !== 'ALL' ? visibility : undefined;
+  const skip = (page - 1) * pageSize;
 
-    const challenges = await this.prisma.challenge.findMany({
+  const [total, challenges] = await Promise.all([
+    this.prisma.challenge.count({
+      where: {
+        companyId,
+        ...(visibilityFilter ? { visibility: visibilityFilter } : {}),
+      },
+    }),
+    this.prisma.challenge.findMany({
       where: {
         companyId,
         ...(visibilityFilter ? { visibility: visibilityFilter } : {}),
@@ -274,17 +288,22 @@ export class ChallengesService {
       include: {
         company: { select: { name: true } },
       },
-      orderBy: {
-        startDate: 'desc',
-      },
-    });
+      orderBy: { startDate: 'desc' },
+      skip,
+      take: pageSize,
+    }),
+  ]);
 
-    return challenges.map(ch => ({
-      ...ch,
-      companyName: ch.company?.name || null,
-      company: undefined,
-    }));
-  }
+  const mapped = challenges.map(ch => ({
+    ...ch,
+    companyName: ch.company?.name || null,
+    company: undefined,
+  }));
+
+  return { data: mapped, total };
+}
+
+
 
 /**
  * Lista todos os desafios públicos com paginação, ordenados por criação.

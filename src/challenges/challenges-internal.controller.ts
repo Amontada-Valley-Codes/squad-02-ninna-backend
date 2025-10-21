@@ -67,14 +67,44 @@ export class InternalChallengesController {
     enum: ['INTERNAL', 'PUBLIC', 'ALL'],
     description: 'Filtra por tipo de visibilidade (padrão: ALL)',
   })
+  @ApiQuery({
+    name: 'page',
+    required: false,
+    description: 'Número da página (padrão: 1)',
+    example: 1,
+  })
+  @ApiQuery({
+    name: 'limit',
+    required: false,
+    description: 'Quantidade de itens por página (padrão: 10)',
+    example: 10,
+  })
   @ApiResponse({ status: 200, description: 'Lista de desafios retornada', type: [ChallengeResponsePrivateDto] })
   async getChallenges(
     @User('companyId') companyId: string,
-    @Query('visibility') visibility?: 'INTERNAL' | 'PUBLIC' | 'ALL',
+    @Query('visibility') visibility: 'INTERNAL' | 'PUBLIC' | 'ALL',
+    @Query('page') page: number,
+    @Query('limit') limit: number,
   ) {
-    const challenges = await this.svc.findChallenges(companyId, visibility);
-    return challenges.length ? challenges : { message: 'Nenhum desafio encontrado.' };
+    const { data: challenges, total } = await this.svc.findChallenges(
+      companyId,
+      visibility,
+      page,
+      limit,
+    );
+
+    return {
+      challenges,
+      pagination: {
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
+      },
+    };
   }
+
+
 
   // -----------------------------------------------------------
   // 🎯 Filtrar por status e etapa do funil

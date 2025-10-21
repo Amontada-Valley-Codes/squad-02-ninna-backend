@@ -20,14 +20,12 @@ export class IdeaCommentService {
     });
   }
 
-  async findByIdea(ideaId: string, page: number, limit: number) {
-    const skip = (page - 1) * limit;
+  async findByIdea(ideaId: string) {
 
     return this.prisma.ideaComment.findMany({
-      where: { ideaId },
-      skip,
-      take: limit,
-      orderBy: { createdAt: 'desc' }, // opcional, para ordenar os comentários mais recentes primeiro
+      where: {
+        ideaId
+      },
       select: {
         id: true,
         ideaId: true,
