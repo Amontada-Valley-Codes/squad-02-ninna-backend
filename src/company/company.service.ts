@@ -33,43 +33,39 @@ export class EmpresaService {
   }
 
   async createCompanyWithManager(adminId, dto: CreateCompanyAndManagerDto) {
+  const admin = await this.prisma.user.findUnique({ where: { id: adminId } });
+  if (!admin || admin.role !== 'ADMIN') {
+    throw new ForbiddenException('Somente o Admin global pode criar empresas');
+  }
 
-    // Verifica se quem chamou é Admin
-    const admin = await this.prisma.user.findUnique({ where: { id: adminId } });
-    if (!admin || admin.role !== 'ADMIN') {
-      throw new ForbiddenException('Somente o Admin global pode criar empresas');
-    }
-
-    // const passwordHash = await bcrypt.hash(dto.managerPassword, 10);
-
-
-    try {
-      const newCompany =  await this.prisma.company.create({
+  try {
+    const result = await this.prisma.$transaction(async (tx) => {
+      // Cria a empresa
+      const newCompany = await tx.company.create({
         data: {
           name: dto.name,
           cnpj: dto.cnpj,
           description: dto.description,
         },
-        omit: {
-          createdAt: true,
-          updatedAt: true,
-        }
       });
 
-      const manager = await this.authService.createInvite({
-        email: dto.managerEmail,
-        role: 'MANAGER',
-      }, newCompany.id);
+      // Cria o gerente e envia convite (se falhar, o Prisma reverte tudo)
+      const manager = await this.authService.createInvite(
+        { email: dto.managerEmail, role: 'MANAGER' },
+        newCompany.id,
+      );
 
-      return {newCompany, manager}
+      return { newCompany, manager };
+    });
 
-    } catch (error) {
-      // Tratamento de erro de chave única do Prisma
-      if (error.code === 'P2002') {
-        throw new ConflictException(`A empresa com este ${error.meta.target} já existe`);
-      }
-      // Qualquer outro erro inesperado
-      throw new InternalServerErrorException('Erro ao criar empresa');
+    return result;
+
+  } catch (error) {
+    if (error.code === 'P2002') {
+      throw new ConflictException(`A empresa com este ${error.meta.target} já existe`);
     }
+    throw new InternalServerErrorException('Erro ao criar empresa e gerente');
   }
+}
+
 }
