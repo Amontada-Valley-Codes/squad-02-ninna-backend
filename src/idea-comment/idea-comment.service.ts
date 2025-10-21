@@ -20,27 +20,33 @@ export class IdeaCommentService {
     });
   }
 
-async findByIdea(ideaId: string) {
-  return this.prisma.ideaComment.findMany({
-    where: { ideaId },
-    select: {
-      id: true,
-      ideaId: true,
-      text: true,
-      createdAt: true,
-      user: {
-        select: {
-          id: true,
-          name: true,
-          email: true,
-          role: true,
-          companyId: true,
-          pictures: true,
+  async findByIdea(ideaId: string, page: number, limit: number) {
+    const skip = (page - 1) * limit;
+
+    return this.prisma.ideaComment.findMany({
+      where: { ideaId },
+      skip,
+      take: limit,
+      orderBy: { createdAt: 'desc' }, // opcional, para ordenar os comentários mais recentes primeiro
+      select: {
+        id: true,
+        ideaId: true,
+        text: true,
+        createdAt: true,
+        user: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            role: true,
+            companyId: true,
+            pictures: true,
+          },
         },
       },
-    },
-  });
-}
+    });
+  }
+
 
 
   async update(commentId: string, dto, userId: string) {
@@ -72,7 +78,7 @@ async findByIdea(ideaId: string) {
     if (comment.userId !== userId && role !== 'MANAGER')
       throw new ForbiddenException('Você não pode apagar um comentário que não é seu');
 
-    return this.prisma.ideaComment.delete({where: {id: commentId}})
+    return this.prisma.ideaComment.delete({ where: { id: commentId } })
 
   }
 }

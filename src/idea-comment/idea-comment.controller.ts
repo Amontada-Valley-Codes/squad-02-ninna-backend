@@ -1,5 +1,5 @@
-import { Controller, Post, Get, Body, Param, Put, Delete } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiParam, ApiResponse } from '@nestjs/swagger';
+import { Controller, Post, Get, Body, Param, Put, Delete, Query } from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiParam, ApiResponse, ApiQuery } from '@nestjs/swagger';
 import { IdeaCommentService } from './idea-comment.service';
 import { CreateIdeaCommentDto } from './dto/create-idea-comment.dto';
 import { Auth, User } from 'src/auth/guard/auth.decorator';
@@ -31,12 +31,20 @@ export class IdeaCommentController {
     status: 200,
     description: 'Comentários listados com sucesso.',
     type: [CreateIdeaCommentDto],
-  })  
+  })
   @ApiOperation({ summary: 'Lista comentários de uma ideia' })
   @ApiParam({ name: 'ideaId', description: 'ID da ideia' })
-  async findByIdea(@Param('ideaId') ideaId: string) {
-    return this.commentService.findByIdea(ideaId);
+  @ApiQuery({ name: 'page', required: false, description: 'Número da página', example: 1 })
+  @ApiQuery({ name: 'limit', required: false, description: 'Quantidade de itens por página', example: 10 })
+  async findByIdea(
+    @Param('ideaId') ideaId: string,
+    @Query('page') page: number,
+    @Query('limit') limit: number,
+  ) {
+
+    return this.commentService.findByIdea(ideaId, page, limit);
   }
+
 
   @Put(':id')
   @Auth('COMMON', 'MANAGER')
