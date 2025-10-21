@@ -4,13 +4,19 @@ import { PrismaService } from "src/prisma/prisma.service";
 import { CreateChallengeDto } from "./dto/create-challenge.dto";
 import { UpdateChallengeDto } from "./dto/update-challenge.dto";
 import { Prisma } from '@prisma/client';
+
 @Injectable()
 export class ChallengesService {
   constructor(private prisma: PrismaService) { }
 
-  // =========================
-  // CREATE
-  // =========================
+  /**
+   * Cria um novo desafio para uma empresa.
+   *
+   * @param dto Dados do desafio
+   * @param companyId ID da empresa que está criando o desafio
+   * @param userId ID do usuário que está criando o desafio
+   * @returns O desafio criado
+   */
   async create(dto: CreateChallengeDto, companyId: string, userId: string) {
     const startDate = new Date(dto.startDate + 'T00:00:00Z');
     const endDate = new Date(dto.endDate + 'T23:59:59Z');
@@ -22,16 +28,18 @@ export class ChallengesService {
         description: dto.description,
         startDate,
         endDate,
-        visibility: Visibility.INTERNAL,
         companyId,
         userId,
       },
     });
   }
 
-  // =========================
-  // INTERNAL CHALLENGES
-  // =========================
+  /**
+   * Retorna todos os desafios internos e públicos de uma empresa.
+   *
+   * @param companyId ID da empresa
+   * @returns Lista de desafios (PUBLIC + INTERNAL)
+   */
   async findAllInternal(companyId: string) {
     return this.prisma.challenge.findMany({
       where: {
@@ -44,6 +52,14 @@ export class ChallengesService {
     });
   }
 
+  /**
+   * Lista desafios filtrando por status ou etapa do funil.
+   *
+   * @param status Status do desafio (opcional)
+   * @param funnelStage Etapa do funil (opcional)
+   * @param companyId ID da empresa
+   * @returns Lista de desafios filtrados
+   */
   async allStatusInternal(
     status?: ChallengeStatus,
     funnelStage?: FunnelStage,
@@ -54,7 +70,6 @@ export class ChallengesService {
       { visibility: Visibility.INTERNAL, companyId },
     ];
 
-    // aplica status e funnelStage em cada condição
     if (status) {
       orFilters.forEach(f => (f.status = status));
     }
@@ -65,7 +80,14 @@ export class ChallengesService {
     return this.prisma.challenge.findMany({ where: { OR: orFilters }, orderBy: { name: 'asc' } });
   }
 
-
+  /**
+   * Obtém um desafio interno pelo ID, verificando permissões.
+   *
+   * @param id ID do desafio
+   * @param companyId ID da empresa
+   * @returns Desafio encontrado
+   * @throws NotFoundException | ForbiddenException
+   */
   async findOneInternal(id: string, companyId: string) {
     const challenge = await this.prisma.challenge.findUnique({ where: { id } });
     if (!challenge) throw new NotFoundException('Desafio não encontrado!');
@@ -77,6 +99,15 @@ export class ChallengesService {
     return challenge;
   }
 
+  /**
+   * Atualiza um desafio interno da empresa.
+   *
+   * @param id ID do desafio
+   * @param data Campos para atualizar
+   * @param companyId ID da empresa
+   * @returns Desafio atualizado
+   * @throws NotFoundException | ForbiddenException
+   */
   async updateInternal(id: string, data: UpdateChallengeDto, companyId: string) {
     const challenge = await this.prisma.challenge.findUnique({ where: { id } });
     if (!challenge) throw new NotFoundException('Desafio não encontrado!');
@@ -92,6 +123,14 @@ export class ChallengesService {
     return this.prisma.challenge.update({ where: { id }, data: payload });
   }
 
+  /**
+   * Remove um desafio interno da empresa.
+   *
+   * @param id ID do desafio
+   * @param companyId ID da empresa
+   * @returns Desafio removido
+   * @throws NotFoundException | ForbiddenException
+   */
   async removeInternal(id: string, companyId: string) {
     const challenge = await this.prisma.challenge.findUnique({ where: { id } });
     if (!challenge) throw new NotFoundException('Desafio não encontrado!');
@@ -103,6 +142,15 @@ export class ChallengesService {
     return this.prisma.challenge.delete({ where: { id } });
   }
 
+  /**
+   * Atualiza a etapa do funil de um desafio interno.
+   *
+   * @param id ID do desafio
+   * @param funnelStage Nova etapa do funil
+   * @param companyId ID da empresa
+   * @returns Desafio atualizado
+   * @throws NotFoundException | ForbiddenException
+   */
   async updateStatusInternal(
     id: string,
     funnelStage: FunnelStage,
@@ -115,17 +163,19 @@ export class ChallengesService {
       throw new ForbiddenException('Você não pode alterar o status de desafios de outra empresa.');
     }
 
-    if(challenge.status !== 'ACTIVE') throw new ForbiddenException('Apenas desafios ativos podem ser atualizados.');
+    if (challenge.status !== 'ACTIVE') throw new ForbiddenException('Apenas desafios ativos podem ser atualizados.');
 
     return this.prisma.challenge.update({
-      where: {id},
-      data: {funnelStage: funnelStage}
+      where: { id },
+      data: { funnelStage: funnelStage }
     });
   }
 
-  // =========================
-  // PUBLIC CHALLENGES
-  // =========================
+  /**
+   * Lista todos os desafios públicos.
+   *
+   * @returns Lista de desafios públicos
+   */
   async findAllPublic() {
     return this.prisma.challenge.findMany({
       where: { visibility: Visibility.PUBLIC },
@@ -133,6 +183,13 @@ export class ChallengesService {
     });
   }
 
+  /**
+   * Obtém um desafio público pelo ID.
+   *
+   * @param id ID do desafio
+   * @returns Desafio público
+   * @throws NotFoundException
+   */
   async findOnePublic(id: string) {
     const challenge = await this.prisma.challenge.findFirst({
       where: { id, visibility: Visibility.PUBLIC },
@@ -141,9 +198,14 @@ export class ChallengesService {
     return challenge;
   }
 
-  // =========================
-  // PAGINATION
-  // =========================
+  /**
+   * Retorna desafios internos paginados.
+   *
+   * @param companyId ID da empresa
+   * @param page Número da página
+   * @param limit Itens por página
+   * @returns Paginação de desafios internos
+   */
   async findAllInternalPagination(companyId: string, page: number, limit: number) {
     const skip = (page - 1) * limit;
     const challenges = await this.prisma.challenge.findMany({
@@ -170,6 +232,13 @@ export class ChallengesService {
     return { data: challenges, total, page, limit };
   }
 
+  /**
+   * Retorna desafios públicos paginados.
+   *
+   * @param page Número da página
+   * @param limit Itens por página
+   * @returns Paginação de desafios públicos
+   */
   async findAllPublicPagination(page: number, limit: number) {
     const skip = (page - 1) * limit;
 
@@ -187,100 +256,120 @@ export class ChallengesService {
     return { data: challenges, total, page, limit };
   }
 
-async findChallenges(companyId: string, visibility?: 'INTERNAL' | 'PUBLIC' | 'ALL') {
-  const visibilityFilter = visibility && visibility !== 'ALL' ? visibility : undefined;
+  /**
+   * Lista desafios de uma empresa filtrando por visibilidade.
+   *
+   * @param companyId ID da empresa
+   * @param visibility Filtro de visibilidade ('INTERNAL' | 'PUBLIC' | 'ALL')
+   * @returns Lista de desafios
+   */
+  async findChallenges(companyId: string, visibility?: 'INTERNAL' | 'PUBLIC' | 'ALL') {
+    const visibilityFilter = visibility && visibility !== 'ALL' ? visibility : undefined;
 
-  const challenges = await this.prisma.challenge.findMany({
-    where: {
-      companyId,
-      ...(visibilityFilter ? { visibility: visibilityFilter } : {}),
-    },
-    include: {
-      company: { select: { name: true } },
-    },
-    orderBy: {
-      startDate: 'desc',
-    },
-  });
-
-  return challenges.map(ch => ({
-    ...ch,
-    companyName: ch.company?.name || null,
-    company: undefined,
-  }));
-}
-
-async findAllPublicChallenges() {
-    return this.prisma.challenge.findMany({
-      where: { visibility: Visibility.PUBLIC },
-      orderBy: { createdAt: 'desc' },
+    const challenges = await this.prisma.challenge.findMany({
+      where: {
+        companyId,
+        ...(visibilityFilter ? { visibility: visibilityFilter } : {}),
+      },
+      include: {
+        company: { select: { name: true } },
+      },
+      orderBy: {
+        startDate: 'desc',
+      },
     });
+
+    return challenges.map(ch => ({
+      ...ch,
+      companyName: ch.company?.name || null,
+      company: undefined,
+    }));
   }
 
-async findPublicChallengesByName(name?: string) {
-  const trimmedName = name?.trim();
+/**
+ * Lista todos os desafios públicos com paginação, ordenados por criação.
+ *
+ * @param page Número da página (padrão: 1)
+ * @param limit Quantidade de itens por página (padrão: 10)
+ * @returns Objeto contendo: data (lista de desafios), total (total de registros), page e limit
+ */
+// async findAllPublicChallengesPagination(page, limit) {
+//   const skip = (page - 1) * limit;
 
-  if (!trimmedName || trimmedName.length < 5) {
-    // Se não tiver pelo menos 5 letras, retorna vazio ou lança erro
-    return [];
-    // ou: throw new BadRequestException('Informe pelo menos 5 letras do nome do desafio');
-  }
+//   const challenges = await this.prisma.challenge.findMany({
+//     where: { visibility: Visibility.PUBLIC },
+//     orderBy: { createdAt: 'desc' },
+//     skip,
+//     take: limit,
+//   });
 
-  const challenges = await this.prisma.challenge.findMany({
-    where: {
-      visibility: 'PUBLIC',
-      name: {
-        contains: trimmedName, // busca parcial
-        mode: Prisma.QueryMode.insensitive, // case-insensitive
+//   const total = await this.prisma.challenge.count({
+//     where: { visibility: Visibility.PUBLIC },
+//   });
+
+//   return { data: challenges, total, page, limit };
+// }
+
+
+  /**
+   * Busca desafios públicos por nome (mínimo 5 letras).
+   *
+   * @param name Nome do desafio (opcional)
+   * @returns Lista de desafios públicos filtrados
+   */
+  async findPublicChallengesByName(name?: string) {
+    const trimmedName = name?.trim();
+
+    if (!trimmedName || trimmedName.length < 5) return [];
+
+    const challenges = await this.prisma.challenge.findMany({
+      where: {
+        visibility: 'PUBLIC',
+        name: {
+          contains: trimmedName,
+          mode: Prisma.QueryMode.insensitive,
+        },
       },
-    },
-    include: {
-      company: { select: { name: true } },
-    },
-    orderBy: {
-      startDate: 'desc',
-    },
-  });
+      include: { company: { select: { name: true } } },
+      orderBy: { startDate: 'desc' },
+    });
 
-  return challenges.map(ch => ({
-    ...ch,
-    companyName: ch.company?.name || null,
-    company: undefined,
-  }));
-}
-
-async findInternalChallengesByName(companyId: string, name?: string) {
-  const trimmedName = name?.trim();
-
-  if (!trimmedName || trimmedName.length <= 3) {
-    // Se o nome não tiver pelo menos 5 letras, retorna vazio ou lança erro
-    return [];
-    // ou: throw new BadRequestException('Informe pelo menos 5 letras do nome do desafio');
+    return challenges.map(ch => ({
+      ...ch,
+      companyName: ch.company?.name || null,
+      company: undefined,
+    }));
   }
 
-  const challenges = await this.prisma.challenge.findMany({
-    where: {
-      companyId,
-      visibility: 'INTERNAL',
-      name: {
-        contains: trimmedName, // busca parcial
-        mode: Prisma.QueryMode.insensitive, // case-insensitive
+  /**
+   * Busca desafios internos de uma empresa por nome (mínimo 4 letras).
+   *
+   * @param companyId ID da empresa
+   * @param name Nome do desafio (opcional)
+   * @returns Lista de desafios internos filtrados
+   */
+  async findInternalChallengesByName(companyId: string, name?: string) {
+    const trimmedName = name?.trim();
+
+    if (!trimmedName || trimmedName.length <= 3) return [];
+
+    const challenges = await this.prisma.challenge.findMany({
+      where: {
+        companyId,
+        visibility: 'INTERNAL',
+        name: {
+          contains: trimmedName,
+          mode: Prisma.QueryMode.insensitive,
+        },
       },
-    },
-    include: {
-      company: { select: { name: true } },
-    },
-    orderBy: {
-      startDate: 'desc',
-    },
-  });
+      include: { company: { select: { name: true } } },
+      orderBy: { startDate: 'desc' },
+    });
 
-  return challenges.map(ch => ({
-    ...ch,
-    companyName: ch.company?.name || null,
-    company: undefined,
-  }));
-}
-
-
+    return challenges.map(ch => ({
+      ...ch,
+      companyName: ch.company?.name || null,
+      company: undefined,
+    }));
+  }
 }
