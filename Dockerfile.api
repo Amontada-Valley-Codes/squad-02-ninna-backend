@@ -19,7 +19,7 @@ RUN npx prisma generate
 RUN npm run build
 
 # Etapa 5: Expor porta padrão do NestJS
-EXPOSE 3001
+EXPOSE 3555
 
 # Etapa 6: Comando de inicialização
 CMD ["node", "dist/main"]
