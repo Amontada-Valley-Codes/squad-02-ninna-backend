@@ -56,26 +56,36 @@ export class AuthService {
   }
 
   async createInvite(dto, companyId) {
-    const token = randomUUID();
-    const expiresAt = new Date();
-    expiresAt.setDate(expiresAt.getDate() + 7);
+  const token = randomUUID();
+  const expiresAt = new Date();
+  expiresAt.setDate(expiresAt.getDate() + 7);
 
-    const invite = await this.prisma.invite.create({
-      data: {
-        email: dto.email,
-        role: dto.role,
-        companyId,
-        token,
-        expiresAt,
-      },
-    });
+  const invite = await this.prisma.invite.create({
+    data: {
+      email: dto.email,
+      role: dto.role,
+      companyId,
+      token,
+      expiresAt,
+    },
+  });
 
-    // const link = `http://localhost:3001/api/docs#/auth/AuthController_registerInvite=${token}`;
-    const link = `http://localhost:3000/signinInvite?token=${token}`;
-    await this.mailService.sendInviteEmail(dto.email, link);
+  const link = `http://localhost:3000/signinInvite?token=${token}`;
 
-    return { message: 'Convite enviado com sucesso' };
-  }
+  // Envia o e-mail em background (sem atrasar o retorno)
+  this.mailService
+    .sendInviteEmail(dto.email, link)
+    .catch(err =>
+      this.logger.error(`Erro ao enviar convite para ${dto.email}: ${err.message}`)
+    );
+
+  // Retorna imediatamente o link do convite
+  return {
+    message: 'Convite criado com sucesso',
+    inviteLink: link,
+  };
+}
+
 
 
   async registerViaInvite(dto) {
