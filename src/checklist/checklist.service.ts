@@ -1,80 +1,95 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { PrismaService } from 'src/prisma/prisma.service';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { CreateChecklistDto } from './dto/create-checklist.dto';
 import { UpdateChecklistDto } from './dto/update-checklist.dto';
+import { PrismaService } from 'src/prisma/prisma.service';
 
 @Injectable()
 export class ChecklistService {
   constructor(private prisma: PrismaService) { }
 
- async create(dto: CreateChecklistDto) {
-    return this.prisma.checklist.create({
-      data: {
-        title: dto.title,
-        items: dto.items?.length
-          ? { create: dto.items.map(i => ({ title: i.title })) }
-          : undefined,
-      },
-      include: { items: true },
+
+  async create(dto: CreateChecklistDto) {
+    // Verifica se o Challenge já tem um Checklist
+    const existing = await this.prisma.checklist.findUnique({
+      where: { challengeId: dto.challengeId },
     });
+
+    if (existing) {
+      throw new ConflictException('Este desafio já possui um checklist.');
+    }
+
+    // Conta quantos campos booleanos são true
+    const booleanFields = [
+      dto.technicalFeasibility,
+      dto.potentialImpact,
+      dto.marketDemand,
+      dto.financialFeasibility,
+      dto.rightTiming,
+      dto.innovation,
+      dto.scalability,
+      dto.goalClarity,
+      dto.acceptableRisks,
+      dto.availableResources,
+    ];
+
+    const trueCount = booleanFields.filter((v) => v === true).length;
+
+    // Define o status com base na contagem de "true"
+    const status = trueCount >= 6 ? 'APPROVED' : 'DENIED';
+
+    // Cria o checklist
+    const checklist = await this.prisma.checklist.create({
+      data: {
+        ...dto,
+        status, // adiciona o campo de status
+      },
+    });
+
+    return {
+      message: `Checklist ${status.toLowerCase()} com ${trueCount} critérios positivos.`,
+      status,
+      checklist,
+    };
   }
 
   async findAll() {
-    return this.prisma.checklist.findMany({ include: { items: true } });
+    return this.prisma.checklist.findMany({
+      include: { challenge: true },
+    });
   }
 
-  async findOne(id: string) {
+  async findOne(id: number) {
     const checklist = await this.prisma.checklist.findUnique({
       where: { id },
-      include: { items: true },
+      include: { challenge: true },
     });
-    if (!checklist) throw new NotFoundException('Checklist não encontrado!');
+
+    if (!checklist) throw new NotFoundException('Checklist não encontrado.');
     return checklist;
   }
 
-  async update(id: string, dto: UpdateChecklistDto) {
-    const checklist = await this.findOne(id);
+  async findByChallenge(challengeId: string) {
+    const checklist = await this.prisma.checklist.findUnique({
+      where: { challengeId },
+      include: { challenge: true },
+    });
+
+    if (!checklist) throw new NotFoundException('Checklist não encontrado para este desafio.');
+    return checklist;
+  }
+
+  async update(id: number, dto: UpdateChecklistDto) {
+    await this.findOne(id); // Garante que existe
+
     return this.prisma.checklist.update({
       where: { id },
-      data: {
-        title: dto.title ?? checklist.title,
-        items: dto.items
-          ? {
-              deleteMany: {},
-              create: dto.items.map(i => ({ title: i.title })),
-            }
-          : undefined,
-      },
-      include: { items: true },
+      data: dto,
     });
   }
 
-  async remove(id: string) {
+  async remove(id: number) {
     await this.findOne(id);
     return this.prisma.checklist.delete({ where: { id } });
   }
-
-  async addItems(checklistId: string, items: { title: string }[]) {
-    await this.findOne(checklistId);
-    return this.prisma.checklistItem.createMany({
-      data: items.map(i => ({ title: i.title, checklistId })),
-    });
-  }
-
-  async removeItem(itemId: string) {
-    const item = await this.prisma.checklistItem.findUnique({ where: { id: itemId } });
-    if (!item) throw new NotFoundException('Item não encontrado!');
-    return this.prisma.checklistItem.delete({ where: { id: itemId } });
-  }
-
-  async toggleItemCompleted(itemId: string, completed: boolean) {
-    const item = await this.prisma.checklistItem.findUnique({ where: { id: itemId } });
-    if (!item) throw new NotFoundException('Item não encontrado!');
-    return this.prisma.checklistItem.update({
-      where: { id: itemId },
-      data: { isCompleted: completed },
-    });
-  }
-
 
 }

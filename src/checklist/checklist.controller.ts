@@ -1,91 +1,177 @@
-import { Controller, Get, Post, Put, Delete, Param, Body } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Param,
+  Delete,
+  Put,
+} from '@nestjs/common';
 import { ChecklistService } from './checklist.service';
 import { CreateChecklistDto } from './dto/create-checklist.dto';
 import { UpdateChecklistDto } from './dto/update-checklist.dto';
-import { ToggleItemDto } from './dto/toggle-item.dto';
-import { ApiTags, ApiOperation, ApiResponse, ApiBody, ApiParam } from '@nestjs/swagger';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiParam,
+  ApiBody,
+} from '@nestjs/swagger';
 
 @ApiTags('Checklist')
-@Controller('checklist')
+@Controller('checklists')
 export class ChecklistController {
   constructor(private readonly checklistService: ChecklistService) {}
 
-  // Criar checklist (opcionalmente com itens)
+  // ======================================================
+  // 🟢 CREATE
+  // ======================================================
   @Post()
-  @ApiOperation({ summary: 'Criar novo checklist (pode ser vazio)' })
-  @ApiBody({ type: CreateChecklistDto })
-  @ApiResponse({ status: 201, description: 'Checklist criado com sucesso.', type: CreateChecklistDto })
+  @ApiOperation({
+    summary: 'Cria um checklist vinculado a um desafio',
+    description:
+      'Cria um novo checklist associado a um desafio existente (relação 1:1). ' +
+      'Caso o desafio já possua um checklist, será retornado erro de conflito.',
+  })
+  @ApiBody({
+    type: CreateChecklistDto,
+    description: 'Dados necessários para criar o checklist',
+  })
+  @ApiResponse({
+    status: 201,
+    description: 'Checklist criado com sucesso.',
+  })
+  @ApiResponse({
+    status: 409,
+    description: 'O desafio informado já possui um checklist cadastrado.',
+  })
   create(@Body() dto: CreateChecklistDto) {
     return this.checklistService.create(dto);
   }
 
-  // Listar todos os checklists
+  // ======================================================
+  // 🔵 READ ALL
+  // ======================================================
   @Get()
-  @ApiOperation({ summary: 'Listar todos os checklists' })
-  @ApiResponse({ status: 200, description: 'Lista de checklists.', type: [CreateChecklistDto] })
+  @ApiOperation({
+    summary: 'Lista todos os checklists',
+    description:
+      'Retorna todos os checklists cadastrados, incluindo seus desafios relacionados.',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Lista de checklists retornada com sucesso.',
+  })
   findAll() {
     return this.checklistService.findAll();
   }
 
-  // Obter checklist por ID
+  // ======================================================
+  // 🟣 READ ONE (by ID)
+  // ======================================================
   @Get(':id')
-  @ApiOperation({ summary: 'Obter checklist pelo ID' })
-  @ApiParam({ name: 'id', description: 'ID do checklist', example: 'uuid-do-checklist' })
-  @ApiResponse({ status: 200, description: 'Checklist encontrado.', type: CreateChecklistDto })
-  @ApiResponse({ status: 404, description: 'Checklist não encontrado.' })
+  @ApiOperation({
+    summary: 'Busca um checklist pelo seu ID',
+    description:
+      'Retorna um checklist específico com base no seu identificador numérico.',
+  })
+  @ApiParam({
+    name: 'id',
+    description: 'ID numérico do checklist',
+    example: 1,
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Checklist encontrado com sucesso.',
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Checklist não encontrado.',
+  })
   findOne(@Param('id') id: string) {
-    return this.checklistService.findOne(id);
+    return this.checklistService.findOne(+id);
   }
 
-  // Atualizar checklist e itens (substituindo os itens se enviados)
+  // ======================================================
+  // 🟠 READ BY CHALLENGE
+  // ======================================================
+  @Get('challenge/:challengeId')
+  @ApiOperation({
+    summary: 'Busca checklist por ID do desafio',
+    description:
+      'Retorna o checklist vinculado a um desafio específico (UUID do desafio).',
+  })
+  @ApiParam({
+    name: 'challengeId',
+    description: 'UUID do desafio vinculado ao checklist',
+    example: '8f1a7dcd-7c3a-4a7f-b32d-8127b8d8d6e4',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Checklist encontrado para o desafio informado.',
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Nenhum checklist encontrado para o desafio informado.',
+  })
+  findByChallenge(@Param('challengeId') challengeId: string) {
+    return this.checklistService.findByChallenge(challengeId);
+  }
+
+  // ======================================================
+  // 🟡 UPDATE
+  // ======================================================
   @Put(':id')
-  @ApiOperation({ summary: 'Atualizar checklist (opcionalmente com itens)' })
-  @ApiParam({ name: 'id', description: 'ID do checklist', example: 'uuid-do-checklist' })
-  @ApiBody({ type: UpdateChecklistDto })
-  @ApiResponse({ status: 200, description: 'Checklist atualizado com sucesso.', type: UpdateChecklistDto })
-  @ApiResponse({ status: 404, description: 'Checklist não encontrado.' })
+  @ApiOperation({
+    summary: 'Atualiza um checklist existente',
+    description:
+      'Atualiza os campos booleanos de um checklist já existente com base em seu ID numérico.',
+  })
+  @ApiParam({
+    name: 'id',
+    description: 'ID numérico do checklist a ser atualizado',
+    example: 1,
+  })
+  @ApiBody({
+    type: UpdateChecklistDto,
+    description: 'Campos do checklist a serem atualizados',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Checklist atualizado com sucesso.',
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Checklist não encontrado.',
+  })
   update(@Param('id') id: string, @Body() dto: UpdateChecklistDto) {
-    return this.checklistService.update(id, dto);
+    return this.checklistService.update(+id, dto);
   }
 
-  // Remover checklist completo
+  // ======================================================
+  // 🔴 DELETE
+  // ======================================================
   @Delete(':id')
-  @ApiOperation({ summary: 'Remover checklist completo' })
-  @ApiParam({ name: 'id', description: 'ID do checklist', example: 'uuid-do-checklist' })
-  @ApiResponse({ status: 200, description: 'Checklist removido com sucesso.', type: CreateChecklistDto })
-  @ApiResponse({ status: 404, description: 'Checklist não encontrado.' })
+  @ApiOperation({
+    summary: 'Remove um checklist existente',
+    description:
+      'Exclui permanentemente um checklist com base no seu ID numérico. ' +
+      'A operação é irreversível.',
+  })
+  @ApiParam({
+    name: 'id',
+    description: 'ID numérico do checklist a ser removido',
+    example: 1,
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Checklist removido com sucesso.',
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Checklist não encontrado.',
+  })
   remove(@Param('id') id: string) {
-    return this.checklistService.remove(id);
-  }
-
-  // Adicionar itens a um checklist existente
-  @Post(':id/items')
-  @ApiOperation({ summary: 'Adicionar itens a um checklist existente' })
-  @ApiParam({ name: 'id', description: 'ID do checklist', example: 'uuid-do-checklist' })
-  @ApiBody({ schema: { type: 'array', items: { type: 'object', properties: { title: { type: 'string', example: 'Novo item' } } } } })
-  @ApiResponse({ status: 201, description: 'Itens adicionados com sucesso.' })
-  addItems(@Param('id') id: string, @Body() items: { title: string }[]) {
-    return this.checklistService.addItems(id, items);
-  }
-
-  // Remover item específico
-  @Delete('item/:itemId')
-  @ApiOperation({ summary: 'Remover item específico de um checklist' })
-  @ApiParam({ name: 'itemId', description: 'ID do item', example: 'uuid-do-item' })
-  @ApiResponse({ status: 200, description: 'Item removido com sucesso.' })
-  @ApiResponse({ status: 404, description: 'Item não encontrado.' })
-  removeItem(@Param('itemId') itemId: string) {
-    return this.checklistService.removeItem(itemId);
-  }
-
-  // Marcar item como concluído ou não
-  @Put('item/:itemId')
-  @ApiOperation({ summary: 'Marcar item como concluído ou não' })
-  @ApiParam({ name: 'itemId', description: 'ID do item', example: 'uuid-do-item' })
-  @ApiBody({ type: ToggleItemDto, description: 'Definir se o item está concluído ou não' })
-  @ApiResponse({ status: 200, description: 'Item atualizado com sucesso.' })
-  @ApiResponse({ status: 404, description: 'Item não encontrado.' })
-  toggleItem(@Param('itemId') itemId: string, @Body() body: ToggleItemDto) {
-    return this.checklistService.toggleItemCompleted(itemId, body.completed);
+    return this.checklistService.remove(+id);
   }
 }

@@ -26,17 +26,17 @@ model Company {
 }
 
 model User {
-  id        String   @id @default(uuid()) // ID único
+  id        String     @id @default(uuid()) // ID único
   companyId String? // FK para a empresa (opcional)
   name      String // Nome
-  email     String   @unique // Email único
+  email     String     @unique // Email único
   password  String // Senha (hash)
   role      UserRole // Papel do usuário
   phone     String? // Telefone (opcional)
   pictures  Json? // URLs das fotos do usuário
   status    UserStatus @default(ACTIVE) // Status do usuário
-  createdAt DateTime @default(now()) // Criado em
-  updatedAt DateTime @updatedAt // Atualizado em
+  createdAt DateTime   @default(now()) // Criado em
+  updatedAt DateTime   @updatedAt // Atualizado em
 
   // Relações
   company       Company?       @relation(fields: [companyId], references: [id], onDelete: Cascade)
@@ -106,6 +106,7 @@ model Challenge {
   creator     User                         @relation(fields: [userId], references: [id], onDelete: Cascade)
   connections ChallengeStartupConnection[] // Conexões com startups
   ideas       Idea[] // Ideias submetidas ao desafio
+  checklist   Checklist? // Relação 1:1 com Checklist (opcional)
 }
 
 enum Visibility {
@@ -265,22 +266,32 @@ enum ConnectionStatus {
   CONNECTED
 }
 
-
 // ======================================================
 // ✅ STARTUPS & CONNECTIONS (Startups e Conexões)
 // ======================================================
 model Checklist {
-  id          String           @id @default(uuid())
-  title       String
-  createdAt   DateTime         @default(now())
-  updatedAt   DateTime         @updatedAt
-  items       ChecklistItem[]
+  id                   Int     @id @default(autoincrement()) // Identificador único
+  challengeId          String  @unique // FK do desafio (única)
+  technicalFeasibility Boolean @default(false) // Viabilidade Técnica
+  potentialImpact      Boolean @default(false) // Impacto Potencial
+  marketDemand         Boolean @default(false) // Demanda de Mercado
+  financialFeasibility Boolean @default(false) // Viabilidade Financeira
+  rightTiming          Boolean @default(false) // Momento Adequado
+  innovation           Boolean @default(false) // Inovação
+  scalability          Boolean @default(false) // Escalabilidade
+  goalClarity          Boolean @default(false) // Clareza do Objetivo
+  acceptableRisks      Boolean @default(false) // Riscos Aceitáveis
+  availableResources   Boolean @default(false) // Recursos Disponíveis
+  status               Status 
+  createdAt DateTime @default(now()) // Data de criação do registro
+  updatedAt DateTime @updatedAt // Data da última atualização
+
+  // Relação
+  challenge Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
 }
 
-model ChecklistItem {
-  id          String     @id @default(uuid())
-  title       String
-  isCompleted Boolean    @default(false)
-  checklist   Checklist  @relation(fields: [checklistId], references: [id], onDelete: Cascade)
-  checklistId String
+
+enum Status {
+  APPROVED
+  DENIED
 }
