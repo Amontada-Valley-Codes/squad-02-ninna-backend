@@ -7,7 +7,11 @@ import { PrismaService } from 'src/prisma/prisma.service';
 export class ChecklistService {
   constructor(private prisma: PrismaService) { }
 
-
+  /**
+   * Cria um novo checklist para um desafio.
+   * @param dto Dados do checklist a ser criado
+   * @returns Mensagem, status e o checklist criado
+   */
   async create(dto: CreateChecklistDto) {
     // Verifica se o Challenge já tem um Checklist
     const existing = await this.prisma.checklist.findUnique({
@@ -41,7 +45,7 @@ export class ChecklistService {
     const checklist = await this.prisma.checklist.create({
       data: {
         ...dto,
-        status, // adiciona o campo de status
+        status,
       },
     });
 
@@ -52,13 +56,22 @@ export class ChecklistService {
     };
   }
 
+  /**
+   * Retorna todos os checklists
+   * @returns Lista de checklists
+   */
   async findAll() {
     return this.prisma.checklist.findMany({
       include: { challenge: true },
     });
   }
 
-  async findOne(id: number) {
+  /**
+   * Retorna um checklist pelo ID
+   * @param id ID do checklist
+   * @returns Checklist encontrado
+   */
+  async findOne(id: string) {
     const checklist = await this.prisma.checklist.findUnique({
       where: { id },
       include: { challenge: true },
@@ -68,6 +81,11 @@ export class ChecklistService {
     return checklist;
   }
 
+  /**
+   * Retorna um checklist pelo ID do desafio
+   * @param challengeId ID do desafio
+   * @returns Checklist encontrado
+   */
   async findByChallenge(challengeId: string) {
     const checklist = await this.prisma.checklist.findUnique({
       where: { challengeId },
@@ -78,18 +96,60 @@ export class ChecklistService {
     return checklist;
   }
 
-  async update(id: number, dto: UpdateChecklistDto) {
-    await this.findOne(id); // Garante que existe
+  /**
+   * Atualiza um checklist existente
+   * Conta os critérios positivos e define o status (APPROVED ou DENIED)
+   * @param id ID do checklist
+   * @param dto Dados para atualização
+   * @returns Mensagem, status e checklist atualizado
+   */
+  async update(id: string, dto: UpdateChecklistDto) {
+    const checklist = await this.findOne(id);
 
-    return this.prisma.checklist.update({
+    const updatedChecklist = await this.prisma.checklist.update({
       where: { id },
       data: dto,
     });
+
+    const booleanFields: (keyof UpdateChecklistDto)[] = [
+      'technicalFeasibility',
+      'potentialImpact',
+      'marketDemand',
+      'financialFeasibility',
+      'rightTiming',
+      'innovation',
+      'scalability',
+      'goalClarity',
+      'acceptableRisks',
+      'availableResources',
+    ];
+
+    const trueCount = booleanFields.reduce((count, field) => {
+      if (updatedChecklist[field]) count++;
+      return count;
+    }, 0);
+
+    const status = trueCount >= 7 ? 'APPROVED' : 'DENIED';
+
+    const finalChecklist = await this.prisma.checklist.update({
+      where: { id },
+      data: { status },
+    });
+
+    return {
+      message: `Checklist ${status.toLowerCase()} com ${trueCount} critérios positivos.`,
+      status,
+      checklist: finalChecklist,
+    };
   }
 
-  async remove(id: number) {
+  /**
+   * Remove um checklist pelo ID
+   * @param id ID do checklist a ser removido
+   * @returns Checklist deletado
+   */
+  async remove(id: string) {
     await this.findOne(id);
     return this.prisma.checklist.delete({ where: { id } });
   }
-
 }

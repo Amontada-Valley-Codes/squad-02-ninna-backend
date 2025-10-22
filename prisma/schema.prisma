@@ -271,7 +271,7 @@ enum ConnectionStatus {
 // ✅ STARTUPS & CONNECTIONS (Startups e Conexões)
 // ======================================================
 model Checklist {
-  id                   Int     @id @default(autoincrement()) // Identificador único
+  id                   String     @id @default(uuid()) // Identificador único
   challengeId          String  @unique // FK do desafio (única)
   technicalFeasibility Boolean @default(false) // Viabilidade Técnica
   potentialImpact      Boolean @default(false) // Impacto Potencial

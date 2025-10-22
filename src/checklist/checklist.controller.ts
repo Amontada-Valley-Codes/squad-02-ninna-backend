@@ -91,7 +91,7 @@ export class ChecklistController {
     description: 'Checklist não encontrado.',
   })
   findOne(@Param('id') id: string) {
-    return this.checklistService.findOne(+id);
+    return this.checklistService.findOne(id);
   }
 
   // ======================================================
@@ -147,7 +147,7 @@ export class ChecklistController {
     description: 'Checklist não encontrado.',
   })
   update(@Param('id') id: string, @Body() dto: UpdateChecklistDto) {
-    return this.checklistService.update(+id, dto);
+    return this.checklistService.update(id, dto);
   }
 
   // ======================================================
@@ -174,6 +174,6 @@ export class ChecklistController {
     description: 'Checklist não encontrado.',
   })
   remove(@Param('id') id: string) {
-    return this.checklistService.remove(+id);
+    return this.checklistService.remove(id);
   }
 }
