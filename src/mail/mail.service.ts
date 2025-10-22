@@ -26,7 +26,7 @@ export class MailService {
   private async sendMail(mailOptions: { to: string; subject: string; html: string }) {
     try {
       await this.transporter.sendMail({
-        from: 'Plataforma X <no-reply@plataforma.com>',
+        from: 'HiveHub <no-reply@plataforma.com>',
         ...mailOptions,
       });
       this.logger.log(`Email enviado para ${mailOptions.to}`);

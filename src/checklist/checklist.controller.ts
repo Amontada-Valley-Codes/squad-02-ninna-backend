@@ -17,6 +17,7 @@ import {
   ApiParam,
   ApiBody,
 } from '@nestjs/swagger';
+import { ChecklistResponseDto } from './dto/checklist-response.dto';
 
 @ApiTags('Checklist')
 @Controller('checklists')
@@ -38,6 +39,7 @@ export class ChecklistController {
     description: 'Dados necessários para criar o checklist',
   })
   @ApiResponse({
+    type: ChecklistResponseDto,
     status: 201,
     description: 'Checklist criado com sucesso.',
   })
