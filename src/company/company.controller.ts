@@ -6,7 +6,6 @@ import { UpdateEmpresaDto } from './dto/update-empresa.dto';
 import { Auth, User } from 'src/auth/guard/auth.decorator';
 import { CreateCompanyAndManagerDto } from './dto/create-company_and_manager.dto';
 import { CreateCompanyWithManagerResponseDto } from './dto/create-company-with-manager-response.dto';
-import { create } from 'domain';
 
 @ApiTags('company')
 @Controller('empresas')

@@ -40,9 +40,6 @@ export class EmpresaService {
       throw new ForbiddenException('Somente o Admin global pode criar empresas');
     }
 
-    // const passwordHash = await bcrypt.hash(dto.managerPassword, 10);
-
-
     try {
       const newCompany =  await this.prisma.company.create({
         data: {
@@ -58,6 +55,7 @@ export class EmpresaService {
 
       const manager = await this.authService.createInvite({
         email: dto.managerEmail,
+        phone: dto.managerPhone,
         role: 'MANAGER',
       }, newCompany.id);
 

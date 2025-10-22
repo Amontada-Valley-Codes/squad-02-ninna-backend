@@ -64,6 +64,7 @@ model Invite {
   id        String   @id @default(uuid()) // ID do convite
   email     String // Email do convidado
   role      UserRole // Papel do futuro usuário
+  phone     String  // Número de telefone do convidado
   companyId String // FK da empresa
   token     String   @unique // Token único
   used      Boolean  @default(false) // Se o convite já foi usado

@@ -10,6 +10,7 @@ import * as bcrypt from 'bcrypt';
 import { randomUUID } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { MailService } from 'src/mail/mail.service';
+import { InviteDto } from './dto/inivite.dto';
 
 @Injectable()
 export class AuthService {
@@ -19,7 +20,7 @@ export class AuthService {
     private jwt: JwtService,
     private prisma: PrismaService,
     private mailService: MailService,
-  ) {}
+  ) { }
 
   // =========================================================
   // 🧩 AUTENTICAÇÃO BÁSICA
@@ -49,7 +50,7 @@ export class AuthService {
    * @param dto Objeto contendo { email, password }
    * @returns Token JWT com dados do usuário
    */
-  async login(dto: { email: string; password: string }) {
+  async login(dto) {
     const user = await this.validateUser(dto.email, dto.password);
 
     const payload = {
@@ -101,7 +102,7 @@ export class AuthService {
    * @returns Mensagem de sucesso e link de convite
    */
   async createInvite(
-    dto,
+    dto: InviteDto,
     companyId: string,
   ) {
     const token = randomUUID();
@@ -112,6 +113,7 @@ export class AuthService {
       data: {
         email: dto.email,
         role: dto.role,
+        phone: dto.phone,
         companyId,
         token,
         expiresAt,
@@ -141,11 +143,7 @@ export class AuthService {
    * @returns Mensagem de sucesso e ID do novo usuário
    * @throws {BadRequestException} Caso o convite seja inválido, expirado ou já usado
    */
-  async registerViaInvite(dto: {
-    token: string;
-    name: string;
-    password: string;
-  }) {
+  async registerViaInvite(dto) {
     const invite = await this.prisma.invite.findUnique({
       where: { token: dto.token },
     });
@@ -185,7 +183,7 @@ export class AuthService {
    * @param dto Objeto contendo { email }
    * @returns Mensagem de sucesso e link de redefinição
    */
-  async forgotPassword(dto: { email: string }) {
+  async forgotPassword(dto) {
     const user = await this.prisma.user.findUnique({
       where: { email: dto.email },
     });
@@ -222,7 +220,7 @@ export class AuthService {
    * @param dto Objeto contendo { token, newPassword }
    * @returns Mensagem de confirmação de redefinição
    */
-  async resetPassword(dto: { token: string; newPassword: string }) {
+  async resetPassword(dto) {
     const record = await this.prisma.passwordReset.findUnique({
       where: { token: dto.token },
     });

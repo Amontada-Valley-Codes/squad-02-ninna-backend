@@ -1,21 +1,35 @@
 import { ApiProperty } from '@nestjs/swagger';
 
-class CompanyResponse {
+class ManagerInviteResponseDto {
   @ApiProperty({
-    description: 'Identificador único da empresa',
-    example: 'db5624ad-a66e-47be-84f6-f38ba83fe10a',
+    description: 'Mensagem de status do convite enviado ao gerente',
+    example: 'Convite criado com sucesso',
+  })
+  message: string;
+
+  @ApiProperty({
+    description: 'Link do convite enviado ao gerente',
+    example: 'http://localhost:3000/signinInvite?token=b27f48fd-c8ca-4920-9a1d-e7f2a2b3308c',
+  })
+  inviteLink: string;
+}
+
+class CompanyResponseDto {
+  @ApiProperty({
+    description: 'ID da empresa criada',
+    example: '045e1f4e-7fc5-456b-b66a-664534e8dfc0',
   })
   id: string;
 
   @ApiProperty({
     description: 'Nome da empresa',
-    example: 'empresa teste',
+    example: 'TechNova',
   })
   name: string;
 
   @ApiProperty({
     description: 'CNPJ da empresa',
-    example: '12.345.678/0001-01',
+    example: '12.345.678/0001-55',
   })
   cnpj: string;
 
@@ -26,18 +40,16 @@ class CompanyResponse {
   description: string;
 }
 
-class ManagerInviteResponse {
+export class  CreateCompanyWithManagerResponseDto {
   @ApiProperty({
-    description: 'Mensagem de status do convite do gerente',
-    example: 'Convite enviado com sucesso',
+    description: 'Dados da empresa criada',
+    type: CompanyResponseDto,
   })
-  message: string;
-}
+  newCompany: CompanyResponseDto;
 
-export class CreateCompanyWithManagerResponseDto {
-  @ApiProperty({ type: CompanyResponse })
-  newCompany: CompanyResponse;
-
-  @ApiProperty({ type: ManagerInviteResponse })
-  manager: ManagerInviteResponse;
+  @ApiProperty({
+    description: 'Dados do convite do gerente',
+    type: ManagerInviteResponseDto,
+  })
+  manager: ManagerInviteResponseDto;
 }
