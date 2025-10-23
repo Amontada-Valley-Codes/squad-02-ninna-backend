@@ -34,12 +34,12 @@ export class UserController {
   }
 
   // ✅ Buscar um usuário específico pelo ID
-  @Get(':id')
+  @Get()
   @ApiOperation({ summary: 'Busca um usuário pelo ID' })
   @ApiParam({ name: 'id', description: 'ID do usuário', example: '1b2c3d4e' })
   @ApiResponse({ status: 200, description: 'Usuário encontrado', type: CreateUserDto })
   @ApiResponse({ status: 404, description: 'Usuário não encontrado' })
-  async findOne(@Param('id') id: string) {
+  async findOne(@User('id') id: string) {
     return this.userService.findOne(id);
   }
 
@@ -54,7 +54,7 @@ export class UserController {
   }
 
   // ✅ Atualizar um usuário
-  @Put(':id')
+  @Put()
   @UseInterceptors(FileInterceptor('newImage'))
   @ApiOperation({ summary: 'Atualiza um usuário pelo ID' })
   @ApiParam({ name: 'id', description: 'ID do usuário a ser atualizado' })
@@ -63,7 +63,7 @@ export class UserController {
   @ApiResponse({ status: 200, description: 'Usuário atualizado com sucesso', type: User })
   @ApiResponse({ status: 404, description: 'Usuário não encontrado' })
   async update(
-    @Param('id') id: string,
+    @User('id') id: string,
     @Body() updateUserDto: UpdateUserDto,
     @UploadedFile() newImage?: Express.Multer.File,
   ) {
@@ -71,12 +71,12 @@ export class UserController {
   }
 
   // ✅ Remover um usuário
-  @Delete(':id')
+  @Delete()
   @ApiOperation({ summary: 'Remove um usuário pelo ID' })
   @ApiParam({ name: 'id', description: 'ID do usuário', example: '1b2c3d4e' })
   @ApiResponse({ status: 200, description: 'Usuário removido com sucesso', type: CreateUserDto })
   @ApiResponse({ status: 404, description: 'Usuário não encontrado' })
-  async remove(@Param('id') id: string) {
+  async remove(@User('id') id: string) {
     return this.userService.remove(id);
   }
 }
