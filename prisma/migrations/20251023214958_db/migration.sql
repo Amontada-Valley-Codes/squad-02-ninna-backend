@@ -191,6 +191,37 @@ CREATE TABLE "public"."Checklist" (
     CONSTRAINT "Checklist_pkey" PRIMARY KEY ("id")
 );
 
+-- CreateTable
+CREATE TABLE "public"."DetailedScreening" (
+    "id" TEXT NOT NULL,
+    "challengeId" TEXT NOT NULL,
+    "innovation" TEXT NOT NULL,
+    "innovationNote" INTEGER NOT NULL,
+    "technicalFeasibility" TEXT NOT NULL,
+    "feasibilityNote" INTEGER NOT NULL,
+    "marketPotential" TEXT NOT NULL,
+    "potentialNote" INTEGER NOT NULL,
+    "socialImpact" TEXT NOT NULL,
+    "impactNote" INTEGER NOT NULL,
+    "profitability" TEXT NOT NULL,
+    "profitabilityNote" INTEGER NOT NULL,
+    "implementationTime" TEXT NOT NULL,
+    "implementationNote" INTEGER NOT NULL,
+    "scalability" TEXT NOT NULL,
+    "scalabilityNote" INTEGER NOT NULL,
+    "competitiveDifferentiation" TEXT NOT NULL,
+    "differentiationNote" INTEGER NOT NULL,
+    "sustainability" TEXT NOT NULL,
+    "sustainabilityNote" INTEGER NOT NULL,
+    "strategicAlignment" TEXT NOT NULL,
+    "strategicNote" INTEGER NOT NULL,
+    "score" INTEGER NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "DetailedScreening_pkey" PRIMARY KEY ("id")
+);
+
 -- CreateIndex
 CREATE UNIQUE INDEX "Company_cnpj_key" ON "public"."Company"("cnpj");
 
@@ -214,6 +245,9 @@ CREATE UNIQUE INDEX "Startup_cnpj_key" ON "public"."Startup"("cnpj");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "Checklist_challengeId_key" ON "public"."Checklist"("challengeId");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "DetailedScreening_challengeId_key" ON "public"."DetailedScreening"("challengeId");
 
 -- AddForeignKey
 ALTER TABLE "public"."User" ADD CONSTRAINT "User_companyId_fkey" FOREIGN KEY ("companyId") REFERENCES "public"."Company"("id") ON DELETE CASCADE ON UPDATE CASCADE;
@@ -259,3 +293,6 @@ ALTER TABLE "public"."ChallengeStartupConnection" ADD CONSTRAINT "ChallengeStart
 
 -- AddForeignKey
 ALTER TABLE "public"."Checklist" ADD CONSTRAINT "Checklist_challengeId_fkey" FOREIGN KEY ("challengeId") REFERENCES "public"."Challenge"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "public"."DetailedScreening" ADD CONSTRAINT "DetailedScreening_challengeId_fkey" FOREIGN KEY ("challengeId") REFERENCES "public"."Challenge"("id") ON DELETE CASCADE ON UPDATE CASCADE;
