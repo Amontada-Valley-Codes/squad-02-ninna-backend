@@ -64,7 +64,7 @@ model Invite {
   id        String   @id @default(uuid()) // ID do convite
   email     String // Email do convidado
   role      UserRole // Papel do futuro usuário
-  phone     String  // Número de telefone do convidado
+  phone     String // Número de telefone do convidado
   companyId String // FK da empresa
   token     String   @unique // Token único
   used      Boolean  @default(false) // Se o convite já foi usado
@@ -271,28 +271,66 @@ enum ConnectionStatus {
 // ✅ STARTUPS & CONNECTIONS (Startups e Conexões)
 // ======================================================
 model Checklist {
-  id                   String     @id @default(uuid()) // Identificador único
-  challengeId          String  @unique // FK do desafio (única)
-  technicalFeasibility Boolean @default(false) // Viabilidade Técnica
-  potentialImpact      Boolean @default(false) // Impacto Potencial
-  marketDemand         Boolean @default(false) // Demanda de Mercado
-  financialFeasibility Boolean @default(false) // Viabilidade Financeira
-  rightTiming          Boolean @default(false) // Momento Adequado
-  innovation           Boolean @default(false) // Inovação
-  scalability          Boolean @default(false) // Escalabilidade
-  goalClarity          Boolean @default(false) // Clareza do Objetivo
-  acceptableRisks      Boolean @default(false) // Riscos Aceitáveis
-  availableResources   Boolean @default(false) // Recursos Disponíveis
-  status               Status 
-  createdAt DateTime @default(now()) // Data de criação do registro
-  updatedAt DateTime @updatedAt // Data da última atualização
+  id                   String   @id @default(uuid()) // Identificador único
+  challengeId          String   @unique // FK do desafio (única)
+  technicalFeasibility Boolean  @default(false) // Viabilidade Técnica
+  potentialImpact      Boolean  @default(false) // Impacto Potencial
+  marketDemand         Boolean  @default(false) // Demanda de Mercado
+  financialFeasibility Boolean  @default(false) // Viabilidade Financeira
+  rightTiming          Boolean  @default(false) // Momento Adequado
+  innovation           Boolean  @default(false) // Inovação
+  scalability          Boolean  @default(false) // Escalabilidade
+  goalClarity          Boolean  @default(false) // Clareza do Objetivo
+  acceptableRisks      Boolean  @default(false) // Riscos Aceitáveis
+  availableResources   Boolean  @default(false) // Recursos Disponíveis
+  status               Status
+  createdAt            DateTime @default(now()) // Data de criação do registro
+  updatedAt            DateTime @updatedAt // Data da última atualização
 
   // Relação
   challenge Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
 }
 
-
 enum Status {
   APPROVED
   DENIED
 }
+
+model DetailedScreening {
+  id                      String   @id @default(uuid())
+  
+  innovation              String
+  innovationNote          Int
+  
+  technicalFeasibility     String
+  feasibilityNote          Int
+  
+  marketPotential          String
+  potentialNote            Int
+  
+  socialImpact             String
+  impactNote               Int
+  
+  profitability            String
+  profitabilityNote        Int
+  
+  implementationTime       String
+  implementationNote       Int
+  
+  scalability              String
+  scalabilityNote          Int
+  
+  competitiveDifferentiation String
+  differentiationNote      Int
+  
+  sustainability           String
+  sustainabilityNote       Int
+  
+  strategicAlignment       String
+  strategicNote            Int
+  
+  score                    Int
+  createdAt                DateTime @default(now())
+  updatedAt                DateTime @updatedAt
+}
+
