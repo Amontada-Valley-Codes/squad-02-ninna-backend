@@ -1,5 +1,5 @@
-import { Controller, Get, Post, Put, Delete, Param, Body } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiBody } from '@nestjs/swagger';
+import { Controller, Get, Post, Put, Delete, Param, Body, Query } from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiBody, ApiQuery } from '@nestjs/swagger';
 import { EmpresaService } from './company.service';
 import { CreateEmpresaDto } from './dto/create-empresa.dto';
 import { UpdateEmpresaDto } from './dto/update-empresa.dto';
@@ -14,12 +14,28 @@ export class EmpresaController {
 
   // Listar todas as empresas
   @Get()
-  @Auth()
-  @ApiOperation({ summary: 'Lista todas as empresas' })
-  @ApiResponse({ status: 200, description: 'Lista de empresas', type: [CreateEmpresaDto] })
-  findAll() {
-    return this.empresaService.findAll();
+  @Auth('ADMIN', 'MANAGER')
+  @ApiOperation({ summary: 'Lista paginada de empresas com seus usuários' })
+  @ApiQuery({
+    name: 'page',
+    required: false,
+    description: 'Número da página (padrão: 1)',
+    example: 1,
+  })
+  @ApiQuery({
+    name: 'limit',
+    required: false,
+    description: 'Quantidade de itens por página (padrão: 10)',
+    example: 10,
+  })
+  @ApiResponse({ status: 200, description: 'Lista paginada de empresas' })
+  findAll(
+    @Query('page') page: number,
+    @Query('limit') limit: number,
+  ) {
+    return this.empresaService.findAll(page, limit);
   }
+
 
   // Buscar empresa por ID
   @Get(':id')

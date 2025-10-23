@@ -12,8 +12,41 @@ export class EmpresaService {
   ) { }
 
 
-  findAll() {
-    return this.prisma.company.findMany();
+  async findAll(page: number, limit: number) {
+    const skip = (page - 1) * limit;
+
+    // Busca os dados paginados
+    const companies = await this.prisma.company.findMany({
+      skip,
+      take: limit,
+      select: {
+        id: true,
+        name: true,
+        users: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            role: true,
+            phone: true,
+          },
+        },
+      },
+      orderBy: { createdAt: 'desc' }, // opcional: ordena por data de criação
+    });
+
+    // Conta total de registros
+    const total = await this.prisma.company.count();
+
+    return {
+      data: companies,
+      meta: {
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
+      },
+    };
   }
 
   async findOne(id) {
@@ -41,7 +74,7 @@ export class EmpresaService {
     }
 
     try {
-      const newCompany =  await this.prisma.company.create({
+      const newCompany = await this.prisma.company.create({
         data: {
           name: dto.name,
           cnpj: dto.cnpj,
@@ -59,7 +92,7 @@ export class EmpresaService {
         role: 'MANAGER',
       }, newCompany.id);
 
-      return {newCompany, manager}
+      return { newCompany, manager }
 
     } catch (error) {
       // Tratamento de erro de chave única do Prisma
