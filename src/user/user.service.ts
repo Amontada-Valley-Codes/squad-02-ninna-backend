@@ -32,6 +32,8 @@ export class UserService {
     const company = await this.prisma.company.findUnique({
       where: { id: companyId },
       select: {
+        id: true,
+        name: true,
         users: {
           select: {
             name: true,
@@ -42,6 +44,7 @@ export class UserService {
         }
       },
     });
+
 
     if (!company) throw new NotFoundException('Companhia não encontrada!');
 
