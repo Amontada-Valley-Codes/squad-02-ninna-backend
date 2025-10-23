@@ -27,6 +27,7 @@ export class UserService {
         email: true,
         role: true,
         phone: true,
+        pictures: true,
         company: {
           select: {
             name: true

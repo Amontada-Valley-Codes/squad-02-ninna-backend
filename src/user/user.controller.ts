@@ -20,6 +20,7 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { Auth, User } from 'src/auth/guard/auth.decorator';
 import { UpdateUserWithImageDto } from './dto/update-user-with-image.dto';
 import { CreateUserDto } from './dto/create-user.dto';
+import { UserResponseDto } from './dto/user-response.dto';
 
 @ApiTags('Usuários')
 @Controller('users')
@@ -49,7 +50,7 @@ export class UserController {
   @ApiResponse({
     status: 200,
     description: 'Usuário autenticado retornado com sucesso',
-    type: CreateUserDto,
+    type: UserResponseDto,
   })
   async findMe(@User('sub') userId: string) {
     return this.userService.findOne(userId);
