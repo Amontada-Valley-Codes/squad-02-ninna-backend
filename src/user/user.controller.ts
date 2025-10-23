@@ -51,8 +51,8 @@ export class UserController {
     description: 'Usuário autenticado retornado com sucesso',
     type: CreateUserDto,
   })
-  async findMe(@User('id') id: string) {
-    return this.userService.findOne(id);
+  async findMe(@User('sub') userId: string) {
+    return this.userService.findOne(userId);
   }
 
   // ✅ Listar usuários da empresa do usuário autenticado
@@ -89,11 +89,11 @@ export class UserController {
     type: CreateUserDto,
   })
   async update(
-    @User('id') id: string,
+    @User('sub') userId: string,
     @Body() updateUserDto: UpdateUserDto,
     @UploadedFile() newImage?: Express.Multer.File,
   ) {
-    return this.userService.update(id, updateUserDto, newImage);
+    return this.userService.update(userId, updateUserDto, newImage);
   }
 
   // ✅ Remover o próprio usuário (autenticado)
@@ -107,7 +107,7 @@ export class UserController {
     status: 200,
     description: 'Usuário removido com sucesso',
   })
-  async remove(@User('id') id: string) {
-    return this.userService.remove(id);
+  async remove(@User('sub') userId: string) {
+    return this.userService.remove(userId);
   }
 }
