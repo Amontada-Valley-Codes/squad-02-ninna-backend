@@ -108,6 +108,7 @@ model Challenge {
   connections ChallengeStartupConnection[] // Conexões com startups
   ideas       Idea[] // Ideias submetidas ao desafio
   checklist   Checklist? // Relação 1:1 com Checklist (opcional)
+  detailedScreening DetailedScreening?
 }
 
 enum Visibility {
@@ -298,6 +299,7 @@ enum Status {
 
 model DetailedScreening {
   id                      String   @id @default(uuid())
+  challengeId             String   @unique
   
   innovation              String
   innovationNote          Int
@@ -332,5 +334,8 @@ model DetailedScreening {
   score                    Int
   createdAt                DateTime @default(now())
   updatedAt                DateTime @updatedAt
+
+  challenge                Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+
 }
 
