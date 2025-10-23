@@ -25,6 +25,9 @@ CREATE TYPE "public"."Technology" AS ENUM ('AI', 'MACHINE_LEARNING', 'BIG_DATA',
 -- CreateEnum
 CREATE TYPE "public"."ConnectionStatus" AS ENUM ('MATCH', 'INTEREST', 'POC_INVITATION', 'CONNECTED');
 
+-- CreateEnum
+CREATE TYPE "public"."Status" AS ENUM ('APPROVED', 'DENIED');
+
 -- CreateTable
 CREATE TABLE "public"."Company" (
     "id" TEXT NOT NULL,
@@ -59,6 +62,7 @@ CREATE TABLE "public"."Invite" (
     "id" TEXT NOT NULL,
     "email" TEXT NOT NULL,
     "role" "public"."UserRole" NOT NULL,
+    "phone" TEXT NOT NULL,
     "companyId" TEXT NOT NULL,
     "token" TEXT NOT NULL,
     "used" BOOLEAN NOT NULL DEFAULT false,
@@ -166,6 +170,27 @@ CREATE TABLE "public"."ChallengeStartupConnection" (
     CONSTRAINT "ChallengeStartupConnection_pkey" PRIMARY KEY ("id")
 );
 
+-- CreateTable
+CREATE TABLE "public"."Checklist" (
+    "id" TEXT NOT NULL,
+    "challengeId" TEXT NOT NULL,
+    "technicalFeasibility" BOOLEAN NOT NULL DEFAULT false,
+    "potentialImpact" BOOLEAN NOT NULL DEFAULT false,
+    "marketDemand" BOOLEAN NOT NULL DEFAULT false,
+    "financialFeasibility" BOOLEAN NOT NULL DEFAULT false,
+    "rightTiming" BOOLEAN NOT NULL DEFAULT false,
+    "innovation" BOOLEAN NOT NULL DEFAULT false,
+    "scalability" BOOLEAN NOT NULL DEFAULT false,
+    "goalClarity" BOOLEAN NOT NULL DEFAULT false,
+    "acceptableRisks" BOOLEAN NOT NULL DEFAULT false,
+    "availableResources" BOOLEAN NOT NULL DEFAULT false,
+    "status" "public"."Status" NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "Checklist_pkey" PRIMARY KEY ("id")
+);
+
 -- CreateIndex
 CREATE UNIQUE INDEX "Company_cnpj_key" ON "public"."Company"("cnpj");
 
@@ -186,6 +211,9 @@ CREATE UNIQUE INDEX "IdeaLike_ideaId_userId_key" ON "public"."IdeaLike"("ideaId"
 
 -- CreateIndex
 CREATE UNIQUE INDEX "Startup_cnpj_key" ON "public"."Startup"("cnpj");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "Checklist_challengeId_key" ON "public"."Checklist"("challengeId");
 
 -- AddForeignKey
 ALTER TABLE "public"."User" ADD CONSTRAINT "User_companyId_fkey" FOREIGN KEY ("companyId") REFERENCES "public"."Company"("id") ON DELETE CASCADE ON UPDATE CASCADE;
@@ -228,3 +256,6 @@ ALTER TABLE "public"."ChallengeStartupConnection" ADD CONSTRAINT "ChallengeStart
 
 -- AddForeignKey
 ALTER TABLE "public"."ChallengeStartupConnection" ADD CONSTRAINT "ChallengeStartupConnection_startupId_fkey" FOREIGN KEY ("startupId") REFERENCES "public"."Startup"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "public"."Checklist" ADD CONSTRAINT "Checklist_challengeId_fkey" FOREIGN KEY ("challengeId") REFERENCES "public"."Challenge"("id") ON DELETE CASCADE ON UPDATE CASCADE;

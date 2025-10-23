@@ -1,5 +1,5 @@
-import { Controller, Post, Get, Body, Param, Put, Delete } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiParam, ApiResponse } from '@nestjs/swagger';
+import { Controller, Post, Get, Body, Param, Put, Delete, Query } from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiParam, ApiResponse, ApiQuery } from '@nestjs/swagger';
 import { IdeaCommentService } from './idea-comment.service';
 import { CreateIdeaCommentDto } from './dto/create-idea-comment.dto';
 import { Auth, User } from 'src/auth/guard/auth.decorator';
@@ -31,12 +31,16 @@ export class IdeaCommentController {
     status: 200,
     description: 'Comentários listados com sucesso.',
     type: [CreateIdeaCommentDto],
-  })  
+  })
   @ApiOperation({ summary: 'Lista comentários de uma ideia' })
   @ApiParam({ name: 'ideaId', description: 'ID da ideia' })
-  async findByIdea(@Param('ideaId') ideaId: string) {
+  async findByIdea(
+    @Param('ideaId') ideaId: string,
+  ) {
+
     return this.commentService.findByIdea(ideaId);
   }
+
 
   @Put(':id')
   @Auth('COMMON', 'MANAGER')

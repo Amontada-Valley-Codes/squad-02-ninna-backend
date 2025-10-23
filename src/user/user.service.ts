@@ -22,7 +22,18 @@ export class UserService {
   async findOne(id: string) {
     const user = await this.prisma.user.findUnique({
       where: { id },
-      select: { name: true, email: true, role: true, phone: true }
+      select: {
+        name: true,
+        email: true,
+        role: true,
+        phone: true,
+        pictures: true,
+        company: {
+          select: {
+            name: true
+          }
+        }
+      }
     });
     if (!user) throw new NotFoundException('Usuário não encontrado!');
     return user;
@@ -32,6 +43,8 @@ export class UserService {
     const company = await this.prisma.company.findUnique({
       where: { id: companyId },
       select: {
+        id: true,
+        name: true,
         users: {
           select: {
             name: true,
@@ -42,6 +55,7 @@ export class UserService {
         }
       },
     });
+
 
     if (!company) throw new NotFoundException('Companhia não encontrada!');
 

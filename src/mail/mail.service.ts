@@ -15,22 +15,18 @@ export class MailService {
     }
 
     this.transporter = nodemailer.createTransport({
-      service: 'gmail',
-      auth: {
-        user: EMAIL_USER,
-        pass: EMAIL_PASS, // senha de app gerada no Google
-      },
-      tls: {
-        // ⚠️ Permite certificados autoassinados (apenas para ambiente local)
-        rejectUnauthorized: false,
-      },
+      host: EMAIL_HOST,
+      port: Number(EMAIL_PORT),
+      secure: Number(EMAIL_PORT) === 465,
+      auth: { user: EMAIL_USER, pass: EMAIL_PASS },
+      tls: { rejectUnauthorized: false },
     });
   }
 
   private async sendMail(mailOptions: { to: string; subject: string; html: string }) {
     try {
       await this.transporter.sendMail({
-        from: `HiveHub <${process.env.EMAIL_USER}>`,
+        from: 'HiveHub <no-reply@plataforma.com>',
         ...mailOptions,
       });
       this.logger.log(`Email enviado para ${mailOptions.to}`);

@@ -12,8 +12,44 @@ export class EmpresaService {
   ) { }
 
 
-  findAll() {
-    return this.prisma.company.findMany();
+  async findAll(page: number, limit: number) {
+    const skip = (page - 1) * limit;
+
+    // Busca os dados paginados
+    const companies = await this.prisma.company.findMany({
+      skip,
+      take: limit,
+      select: {
+        id: true,
+        name: true,
+        cnpj: true,
+        description: true,
+        createdAt: true,
+        users: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            role: true,
+            phone: true,
+          },
+        },
+      },
+      orderBy: { createdAt: 'desc' }, // opcional: ordena por data de criação
+    });
+
+    // Conta total de registros
+    const total = await this.prisma.company.count();
+
+    return {
+      data: companies,
+      meta: {
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
+      },
+    };
   }
 
   async findOne(id) {
@@ -38,10 +74,8 @@ export class EmpresaService {
     throw new ForbiddenException('Somente o Admin global pode criar empresas');
   }
 
-  try {
-    const result = await this.prisma.$transaction(async (tx) => {
-      // Cria a empresa
-      const newCompany = await tx.company.create({
+    try {
+      const newCompany = await this.prisma.company.create({
         data: {
           name: dto.name,
           cnpj: dto.cnpj,
@@ -49,16 +83,14 @@ export class EmpresaService {
         },
       });
 
-      // Cria o gerente e envia convite (se falhar, o Prisma reverte tudo)
-      const manager = await this.authService.createInvite(
-        { email: dto.managerEmail, role: 'MANAGER' },
-        newCompany.id,
-      );
+      const manager = await this.authService.createInvite({
+        email: dto.managerEmail,
+        phone: dto.managerPhone,
+        role: 'MANAGER',
+      }, newCompany.id);
 
-      return { newCompany, manager };
-    });
+      return { newCompany, manager }
 
-    return result;
 
   } catch (error) {
     if (error.code === 'P2002') {
