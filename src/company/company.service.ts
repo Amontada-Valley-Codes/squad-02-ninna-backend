@@ -22,6 +22,9 @@ export class EmpresaService {
       select: {
         id: true,
         name: true,
+        cnpj: true,
+        description: true,
+        createdAt: true,
         users: {
           select: {
             id: true,
