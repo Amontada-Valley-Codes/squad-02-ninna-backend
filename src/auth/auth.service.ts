@@ -121,6 +121,7 @@ export class AuthService {
     });
 
     const link = `http://localhost:3000/signinInvite?token=${token}`;
+    const zap = `https://localhost:3000/signinInvite?token=${token}`
 
     // Envia o e-mail de convite (sem bloquear retorno)
     this.mailService
@@ -134,6 +135,7 @@ export class AuthService {
     return {
       message: 'Convite criado com sucesso',
       inviteLink: link,
+      zap
     };
   }
 
