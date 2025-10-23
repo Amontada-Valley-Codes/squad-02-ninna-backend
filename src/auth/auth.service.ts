@@ -203,7 +203,8 @@ export class AuthService {
       create: { userId: user.id, token, expiresAt },
     });
 
-    const link = `http://localhost:3000/resetPassword?token=${token}`;
+    const link = `http://localhost:3000/resetPassword?token=${token}`
+    const zap = `https://localhost:3000/signinInvite?token=${token}`
 
     this.mailService
       .sendResetPasswordEmail(user.email, link)
@@ -214,6 +215,7 @@ export class AuthService {
     return {
       message: 'Link de recuperação gerado com sucesso. Válido por 24 horas.',
       resetLink: link,
+      zap
     };
   }
 
