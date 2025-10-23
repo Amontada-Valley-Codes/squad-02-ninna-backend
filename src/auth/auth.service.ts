@@ -120,8 +120,8 @@ export class AuthService {
       },
     });
 
-    const link = `http://localhost:3000/signinInvite?token=${token}`;
-    const zap = `https://localhost:3000/signinInvite?token=${token}`
+    const link = `https://inovacao-front-end.vercel.app/=${token}`;
+    const zap = `https://inovacao-front-end.vercel.app/=${token}`
 
     // Envia o e-mail de convite (sem bloquear retorno)
     this.mailService
