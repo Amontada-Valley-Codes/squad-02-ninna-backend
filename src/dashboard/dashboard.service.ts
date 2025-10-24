@@ -1,193 +1,202 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from 'src/prisma/prisma.service';
 import { FunnelStage } from '@prisma/client';
+import { PrismaService } from 'src/prisma/prisma.service';
 
 @Injectable()
 export class DashboardService {
-  constructor(private readonly prisma: PrismaService) { }
+    constructor(private readonly prisma: PrismaService) { }
 
-  // 🧍 Todos os usuários
+    /**
+     * Retorna todos os usuários paginados.
+     * @param page Página atual
+     * @param limit Limite de registros por página
+     * @returns Lista paginada de usuários
+     */
+    async getAllUsers(page: number, limit: number) {
+        const skip = (page - 1) * limit;
 
-  async getAllUsers(page: number, limit: number) {
-    const skip = (page - 1) * limit;
-    const [data, total] = await Promise.all([
-      this.prisma.user.findMany({
-        skip,
-        take: limit,
-        include: { company: true },
-      }),
-      this.prisma.user.count(),
-    ]);
+        const [users, total] = await Promise.all([
+            this.prisma.user.findMany({
+                skip,
+                take: limit,
+                include: { company: true },
+            }),
+            this.prisma.user.count(),
+        ]);
 
-    return { total, page, limit, data };
-  }
+        // Remove campos sensíveis de cada usuário
+        const sanitizedUsers = users.map(({ password, ...user }) => ({
+            ...user,
+            email: user.email, // mantenha apenas se for seguro exibir
+        }));
 
-
-  // 🧑‍💼 Usuários por empresa
-
-  async getUsersPerCompany(page: number, limit: number) {
-    const skip = (page - 1) * limit;
-    const companies = await this.prisma.company.findMany({
-      skip,
-      take: limit,
-      include: { users: true },
-    });
-
-    const result = companies.map((c) => ({
-      companyName: c.name,
-      totalUsers: c.users.length,
-      users: c.users,
-    }));
-
-    const total = await this.prisma.company.count();
-    return { total, page, limit, data: result };
-  }
-
-  async getCompanies(page: number, limit: number) {
-    const skip = (page - 1) * limit;
-
-    // Busca empresas com contagens agregadas
-    const companies = await this.prisma.company.findMany({
-      skip,
-      take: limit,
-      select: {
-        name: true,
-        users: { select: { id: true } }, // Para contar usuários
-        challenges: { select: { id: true, funnelStage: true } }, // Para contar desafios
-      },
-    });
-
-    const formattedData = companies.map(company => {
-      const totalUsers = company.users.length;
-      const activeChallenges = company.challenges.filter(
-        ch => ch.funnelStage !== FunnelStage.EXPERIMENTATION
-      ).length;
-      const completedChallenges = company.challenges.filter(
-        ch => ch.funnelStage === FunnelStage.EXPERIMENTATION
-      ).length;
-
-      return {
-        name: company.name,               // Nome da empresa
-        totalUsers,                       // Total de usuários
-        activeChallenges,                 // Desafios ativos
-        completedChallenges,              // Desafios concluídos / triados
-      };
-    });
-
-    const total = await this.prisma.company.count();
-
-    return {
-      total,       // Total de empresas cadastradas
-      page,        // Página atual
-      limit,       // Limite por página
-      data: formattedData,
-    };
-  }
-
-  // 💡 Todos os desafios
-
-  async getAllChallenges(page: number, limit: number) {
-    const skip = (page - 1) * limit;
-    const [data, total] = await Promise.all([
-      this.prisma.challenge.findMany({
-        skip,
-        take: limit,
-      }),
-      this.prisma.challenge.count(),
-    ]);
-
-    return { total, page, limit, data };
-  }
-
-  // ==============================================================
-  // 🔓 Desafios públicos
-  // ==============================================================
-  async getPublicChallenges(page: number, limit: number) {
-    const skip = (page - 1) * limit;
-    const [data, total] = await Promise.all([
-      this.prisma.challenge.findMany({
-        where: { visibility: 'PUBLIC' },
-        skip,
-        take: limit,
-      }),
-      this.prisma.challenge.count({ where: { visibility: 'PUBLIC' } }),
-    ]);
-
-    return { total, page, limit, data };
-  }
-
-  // ==============================================================
-  // 🔒 Desafios privados
-  // ==============================================================
-  async getPrivateChallenges(page: number, limit: number) {
-    const skip = (page - 1) * limit;
-    const [data, total] = await Promise.all([
-      this.prisma.challenge.findMany({
-        where: { visibility: 'INTERNAL' },
-        skip,
-        take: limit,
-      }),
-      this.prisma.challenge.count({ where: { visibility: 'INTERNAL' } }),
-    ]);
-
-    return { total, page, limit, data };
-  }
+        return {
+            total,
+            page,
+            limit,
+            data: sanitizedUsers,
+        };
+    }
 
 
-  // 📆 Quantidade de desafios criados ao longo dos meses de um ano
+    /**
+     * Retorna a quantidade de usuários por empresa.
+     * @param page Página atual
+     * @param limit Limite de registros por página
+     * @returns Lista de empresas com seus usuários
+     */
+    async getUsersPerCompany(page: number, limit: number) {
+        const skip = (page - 1) * limit;
 
-  async getChallengesTimeline(year?: number) {
-    const currentYear = year || new Date().getFullYear();
+        const [companies, total] = await Promise.all([
+            this.prisma.company.findMany({
+                skip,
+                take: limit,
+                include: { users: true },
+            }),
+            this.prisma.company.count(),
+        ]);
 
-    // Busca todos os desafios criados no ano informado
-    const challenges = await this.prisma.challenge.findMany({
-      where: {
-        createdAt: {
-          gte: new Date(`${currentYear}-01-01`),
-          lt: new Date(`${currentYear + 1}-01-01`),
-        },
-      },
-      select: {
-        createdAt: true,
-      },
-    });
+        const sanitizedCompanies = companies.map((company) => ({
+            companyId: company.id,
+            companyName: company.name,
+            totalUsers: company.users.length,
+            users: company.users.map(({ password, email, phone, pictures, ...user }) => user),
+        }));
 
-    // Contador de desafios por mês (1 a 12)
-    const months = Array.from({ length: 12 }, (_, i) => i + 1);
-    const monthNames = [
-      'Janeiro',
-      'Fevereiro',
-      'Março',
-      'Abril',
-      'Maio',
-      'Junho',
-      'Julho',
-      'Agosto',
-      'Setembro',
-      'Outubro',
-      'Novembro',
-      'Dezembro',
-    ];
+        return {
+            total,
+            page,
+            limit,
+            data: sanitizedCompanies,
+        };
+    }
 
-    const data = months.map((month) => {
-      const count = challenges.filter(
-        (c) => new Date(c.createdAt).getMonth() + 1 === month,
-      ).length;
 
-      return {
-        month,
-        monthName: monthNames[month - 1],
-        totalChallenges: count,
-      };
-    });
+    /**
+     * Retorna estatísticas de empresas (usuários e desafios).
+     * @param page Página atual
+     * @param limit Limite de registros por página
+     * @returns Lista de empresas com métricas de desafios
+     */
+    async getCompanies(page: number, limit: number) {
+        const skip = (page - 1) * limit;
+        const companies = await this.prisma.company.findMany({
+            skip,
+            take: limit,
+            select: {
+                name: true,
+                users: { select: { id: true } },
+                challenges: { select: { id: true, funnelStage: true } },
+            },
+        });
 
-    const total = data.reduce((acc, item) => acc + item.totalChallenges, 0);
+        const formattedData = companies.map(company => {
+            const totalUsers = company.users.length;
+            const activeChallenges = company.challenges.filter(
+                ch => ch.funnelStage !== FunnelStage.EXPERIMENTATION
+            ).length;
+            const completedChallenges = company.challenges.filter(
+                ch => ch.funnelStage === FunnelStage.EXPERIMENTATION
+            ).length;
 
-    return {
-      year: currentYear,
-      totalChallenges: total,
-      monthly: data,
-    };
-  }
+            return {
+                name: company.name,
+                totalUsers,
+                activeChallenges,
+                completedChallenges,
+            };
+        });
+
+        const total = await this.prisma.company.count();
+        return { total, page, limit, data: formattedData };
+    }
+
+    /**
+     * Retorna todos os desafios paginados.
+     * @param page Página atual
+     * @param limit Limite de registros por página
+     * @returns Lista de desafios
+     */
+    async getAllChallenges(page: number, limit: number) {
+        const skip = (page - 1) * limit;
+        const [data, total] = await Promise.all([
+            this.prisma.challenge.findMany({ skip, take: limit }),
+            this.prisma.challenge.count(),
+        ]);
+        return { total, page, limit, data };
+    }
+
+    /**
+     * Retorna apenas os desafios públicos.
+     * @param page Página atual
+     * @param limit Limite de registros por página
+     * @returns Lista de desafios públicos
+     */
+    async getPublicChallenges(page: number, limit: number) {
+        const skip = (page - 1) * limit;
+        const [data, total] = await Promise.all([
+            this.prisma.challenge.findMany({
+                where: { visibility: 'PUBLIC' },
+                skip,
+                take: limit,
+            }),
+            this.prisma.challenge.count({ where: { visibility: 'PUBLIC' } }),
+        ]);
+        return { total, page, limit, data };
+    }
+
+    /**
+     * Retorna apenas os desafios internos.
+     * @param page Página atual
+     * @param limit Limite de registros por página
+     * @returns Lista de desafios internos
+     */
+    async getPrivateChallenges(page: number, limit: number) {
+        const skip = (page - 1) * limit;
+        const [data, total] = await Promise.all([
+            this.prisma.challenge.findMany({
+                where: { visibility: 'INTERNAL' },
+                skip,
+                take: limit,
+            }),
+            this.prisma.challenge.count({ where: { visibility: 'INTERNAL' } }),
+        ]);
+        return { total, page, limit, data };
+    }
+
+    /**
+     * Retorna o total de desafios criados por mês em um ano.
+     * @param year Ano desejado (padrão: ano atual)
+     * @returns Estatísticas mensais de criação de desafios
+     */
+    async getChallengesTimeline(year?: number) {
+        const currentYear = year || new Date().getFullYear();
+        const challenges = await this.prisma.challenge.findMany({
+            where: {
+                createdAt: {
+                    gte: new Date(`${currentYear}-01-01`),
+                    lt: new Date(`${currentYear + 1}-01-01`),
+                },
+            },
+            select: { createdAt: true },
+        });
+
+        const monthNames = [
+            'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+            'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro',
+        ];
+
+        const data = monthNames.map((name, i) => ({
+            month: i + 1,
+            monthName: name,
+            totalChallenges: challenges.filter(
+                (c) => new Date(c.createdAt).getMonth() === i,
+            ).length,
+        }));
+
+        const total = data.reduce((acc, item) => acc + item.totalChallenges, 0);
+        return { year: currentYear, totalChallenges: total, monthly: data };
+    }
+
 }
-
