@@ -2,16 +2,13 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { ValidationPipe, Logger } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import { ConfigService } from '@nestjs/config';
 
 async function bootstrap() {
+  const port = process.env.PORT_API
+  if (!port) throw new Error('variavel porta ausente')
   const logger = new Logger('Bootstrap');
 
   const app = await NestFactory.create(AppModule);
-
-  // 🔹 Configuração de porta usando ConfigService ou fallback
-  const configService = app.get(ConfigService);
-  const port = configService.get<number>('PORT_API') || 3001;
 
   app.enableCors(); // Habilita CORS para permitir requisições externas
 
@@ -21,7 +18,7 @@ async function bootstrap() {
       whitelist: true, // remove campos que não estão no DTO
       forbidNonWhitelisted: true,
       transform: true, // transforma body em DTO
-    }),
+    })
   );
 
   // 🔹 Configuração do Swagger
@@ -39,7 +36,7 @@ async function bootstrap() {
         name: 'Authorization',
         in: 'header',
       },
-      'JWT-auth',
+      'JWT-auth', // nome do security scheme
     )
     .build();
 
