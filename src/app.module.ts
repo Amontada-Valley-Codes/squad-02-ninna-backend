@@ -13,12 +13,10 @@ import { IdeaLikeModule } from './idea-like/idea-like.module';
 import { UserModule } from './user/user.module';
 import { MailModule } from './mail/mail.module';
 import { ChecklistModule } from './checklist/checklist.module';
-import { DetailedScreeningModule } from './detailed-screening/detailed-screening.module';
 
 import { DashboardModule } from './dashboard/dashboard.module';
 
 @Module({
-  // imports: [PrismaModule, AuthModule, ChallengesModule, EmpresasModule, StartupModule, IdeaModule, IdeaCommentModule, IdeaLikeModule, UserModule, MailModule, ChecklistModule, DetailedScreeningModule],
   imports: [
     ConfigModule.forRoot({ isGlobal: true }), // 🔹 agora o ConfigService está disponível em todo lugar
     PrismaModule,
@@ -37,4 +35,4 @@ import { DashboardModule } from './dashboard/dashboard.module';
   controllers: [AppController],
   providers: [AppService],
 })
-export class AppModule {}
+export class AppModule { }
