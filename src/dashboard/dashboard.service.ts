@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { FunnelStage } from '@prisma/client';
+import { FunnelStage, ChallengeStatus } from '@prisma/client';
 import { PrismaService } from 'src/prisma/prisma.service';
 
 @Injectable()
@@ -199,4 +199,167 @@ export class DashboardService {
         return { year: currentYear, totalChallenges: total, monthly: data };
     }
 
+    // Atividades concluídas (paginado)
+    async getCompletedActivities(page: number, limit: number) {
+        const skip = (page - 1) * limit;
+
+        const [data, total] = await Promise.all([
+            this.prisma.challenge.findMany({
+                skip,
+                take: limit,
+                where: {
+                    status: {
+                        in: [ChallengeStatus.EXPIRED, ChallengeStatus.INACTIVE],
+                    },
+                },
+                select: {
+                    id: true,
+                    name: true,
+                    status: true,
+                    createdAt: true,
+                    updatedAt: true,
+                },
+            }),
+            this.prisma.challenge.count({
+                where: {
+                    status: {
+                        in: [ChallengeStatus.EXPIRED, ChallengeStatus.INACTIVE],
+                    },
+                },
+            }),
+        ]);
+
+        return { total, page, limit, data };
+    }
+
+    // 🚀 Total de startups (paginado)
+    async getTotalStartups(page: number, limit: number) {
+        const skip = (page - 1) * limit;
+
+        const [data, total] = await Promise.all([
+            this.prisma.startup.findMany({
+                skip,
+                take: limit,
+                select: {
+                    id: true,
+                    name: true,
+                    createdAt: true,
+                },
+            }),
+            this.prisma.startup.count(),
+        ]);
+
+        return { total, page, limit, data };
+    }
+
+    // Total de matchs (paginado)
+    async getTotalMatchs(page: number, limit: number) {
+        const skip = (page - 1) * limit;
+
+        const [data, total] = await Promise.all([
+            this.prisma.challengeStartupConnection.findMany({
+                skip,
+                take: limit,
+                where: { status: 'MATCH' },
+                select: {
+                    id: true,
+                    challengeId: true,
+                    startupId: true,
+                    createdAt: true,
+                },
+            }),
+            this.prisma.challengeStartupConnection.count({
+                where: { status: 'MATCH' },
+            }),
+        ]);
+
+        return { total, page, limit, data };
+    }
+
+
+    // Quantidade de desafios por etapas do funil
+    async getChallengesByFunnel({ page = 1, limit = 10 }: { page?: number; limit?: number }) {
+        const skip = (page - 1) * limit;
+
+        // Contagem total sem paginação (para informar total de etapas)
+        const totalStages = await this.prisma.challenge.groupBy({
+            by: ['funnelStage'],
+            _count: { id: true },
+        });
+
+        // Contagem paginada
+        const challenges = await this.prisma.challenge.groupBy({
+            by: ['funnelStage'],
+            _count: { id: true },
+            orderBy: { _count: { id: 'desc' } },
+            skip,
+            take: limit,
+        });
+
+        // Retorno estruturado
+        return {
+            page,
+            limit,
+            total: totalStages.length,
+            data: challenges.map(item => ({
+                stage: item.funnelStage,
+                total: item._count.id,
+            })),
+        };
+    }
+
+    // POCs Realizadas
+    async getPOCsCount({ page = 1, limit = 10 }: { page?: number; limit?: number }) {
+        const skip = (page - 1) * limit;
+        // Contagem de POCs concluídas (Startups com conexão POC_INVITATION ou CONNECTED)
+        const total = await this.prisma.challengeStartupConnection.count({
+            where: { status: 'POC_INVITATION' },
+        });
+
+        return {
+            page,
+            limit,
+            total,
+            data: [{ card: 'POCs Realizadas', total }].slice(skip, skip + limit),
+        };
+    }
+
+    // Ideias Submetidas
+    async getIdeasCount({ page = 1, limit = 10 }: { page?: number; limit?: number }) {
+        const skip = (page - 1) * limit;
+        const total = await this.prisma.idea.count();
+        return {
+            page,
+            limit,
+            total,
+            data: [{ card: 'Ideias Submetidas', total }].slice(skip, skip + limit),
+        };
+    }
+
+    // Desafios Ativos
+    async getActiveChallengesCount({ page = 1, limit = 10 }: { page?: number; limit?: number }) {
+        const skip = (page - 1) * limit;
+        const total = await this.prisma.challenge.count({ where: { status: 'ACTIVE' } });
+        return {
+            page,
+            limit,
+            total,
+            data: [{ card: 'Desafios Ativos', total }].slice(skip, skip + limit),
+        };
+    }
+
+    // Total de Usuários da Empresa
+    async getTotalUsersCount({ page = 1, limit = 10 }: { page?: number; limit?: number }) {
+        const skip = (page - 1) * limit;
+        const total = await this.prisma.user.count();
+        return {
+            page,
+            limit,
+            total,
+            data: [{ card: 'Total de Usuários', total }].slice(skip, skip + limit),
+        };
+    }
+
 }
+
+

@@ -391,4 +391,34 @@ async findChallenges(
       company: undefined,
     }));
   }
+
+  async getChallengesByFunnel({ page = 1, limit = 10 }: { page?: number; limit?: number }) {
+  const skip = (page - 1) * limit;
+
+  // Contagem total sem paginação (para informar total de etapas)
+  const totalStages = await this.prisma.challenge.groupBy({
+    by: ['funnelStage'],
+    _count: { id: true },
+  });
+
+  // Contagem paginada
+  const challenges = await this.prisma.challenge.groupBy({
+    by: ['funnelStage'],
+    _count: { id: true },
+    orderBy: { _count: { id: 'desc' } },
+    skip,
+    take: limit,
+  });
+
+  // Retorno estruturado
+  return {
+    page,
+    limit,
+    total: totalStages.length,
+    data: challenges.map(item => ({
+      stage: item.funnelStage,
+      total: item._count.id,
+    })),
+  };
+ }
 }
