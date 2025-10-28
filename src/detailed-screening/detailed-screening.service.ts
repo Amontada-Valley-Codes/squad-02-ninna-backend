@@ -8,7 +8,7 @@ export class DetailedScreeningService {
 
   async create(dto: CreateDetailedScreeningDto) {
     // Verifica se o Challenge já possui uma avaliação detalhada
-    const existing = await this.prisma.detailedScreening.findUnique({
+    const existing = await this.prisma.detailedScreening.findMany({
       where: { challengeId: dto.challengeId },
     });
 
@@ -47,7 +47,7 @@ export class DetailedScreeningService {
   }
 
   async findByChallengeId(challengeId: string) {
-    const detailedScreening = await this.prisma.detailedScreening.findUnique({
+    const detailedScreening = await this.prisma.detailedScreening.findMany({
       where: { challengeId },
       include: { challenge: true },
     });
@@ -61,7 +61,7 @@ export class DetailedScreeningService {
 
   async update(challengeId: string, dto: CreateDetailedScreeningDto) {
     // Verifica se existe
-    const existing = await this.prisma.detailedScreening.findUnique({
+    const existing = await this.prisma.detailedScreening.findMany({
       where: { challengeId },
     });
 
@@ -85,7 +85,7 @@ export class DetailedScreeningService {
     const score = Math.round(totalNotas / 10);
 
     // Atualiza o registro
-    return this.prisma.detailedScreening.update({
+    return this.prisma.detailedScreening.updateMany({
       where: { challengeId },
       data: {
         ...dto,
@@ -95,7 +95,7 @@ export class DetailedScreeningService {
   }
 
   async delete(challengeId: string) {
-    const exists = await this.prisma.detailedScreening.findUnique({
+    const exists = await this.prisma.detailedScreening.findMany({
       where: { challengeId },
     });
 
@@ -103,7 +103,7 @@ export class DetailedScreeningService {
       throw new NotFoundException('Avaliação detalhada não encontrada.');
     }
 
-    return this.prisma.detailedScreening.delete({
+    return this.prisma.detailedScreening.deleteMany({
       where: { challengeId },
     });
   }
