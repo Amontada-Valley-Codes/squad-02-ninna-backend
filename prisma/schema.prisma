@@ -263,7 +263,7 @@ model ChallengeStartupConnection {
   challengeId String // FK do desafio
   startupId   String // FK da startup
   companyId   String // FK da empresa
-  status      ConnectionStatus @default(MATCH) // Status da conexão
+  status      ConnectionStatus @default(INTEREST) // Status da conexão
   createdAt   DateTime         @default(now()) // Criado em
   updatedAt   DateTime         @updatedAt // Atualizado em
 

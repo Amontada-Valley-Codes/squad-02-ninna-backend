@@ -15,6 +15,7 @@ import { MailModule } from './mail/mail.module';
 import { ChecklistModule } from './checklist/checklist.module';
 
 import { DashboardModule } from './dashboard/dashboard.module';
+import { ConnectionsModule } from './connections/connections.module';
 
 @Module({
   imports: [
@@ -31,6 +32,7 @@ import { DashboardModule } from './dashboard/dashboard.module';
     ChecklistModule,
     MailModule,
     DashboardModule,
+    ConnectionsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
