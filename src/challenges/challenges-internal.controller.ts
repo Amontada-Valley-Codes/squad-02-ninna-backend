@@ -198,6 +198,7 @@ export class InternalChallengesController {
  * @returns Desafio atualizado
  */
   @Patch(':challengeId/visibility')
+  @Auth('MANAGER')
   @ApiOperation({ summary: 'Atualiza a visibilidade de um desafio' })
   @ApiParam({ name: 'challengeId', description: 'ID do desafio' })
   @ApiBody({ type: UpdateVisibilityDto })

@@ -1,6 +1,6 @@
 import { Controller, Post, Patch, Param, Get } from '@nestjs/common';
 import { ConnectionsService } from './connections.service';
-import { User } from 'src/auth/guard/auth.decorator';
+import { Auth, User } from 'src/auth/guard/auth.decorator';
 import { ApiOperation, ApiParam, ApiResponse } from '@nestjs/swagger';
 
 @Controller('connections')
@@ -9,6 +9,7 @@ export class ConnectionsController {
 
 
   @Post('request/:challengeId')
+  @Auth('STARTUP')
   @ApiOperation({
     summary: 'Solicitar conexão com desafio público',
     description:
@@ -41,6 +42,7 @@ export class ConnectionsController {
 
 
   @Patch(':id/accept')
+  @Auth('MANAGER')
   @ApiOperation({
     summary: 'Aceitar solicitação de match',
     description:
@@ -66,6 +68,7 @@ export class ConnectionsController {
 
 
   @Patch(':id/reject')
+  @Auth('MANAGER')
   @ApiOperation({
     summary: 'Recusar solicitação de match',
     description:
@@ -90,42 +93,34 @@ export class ConnectionsController {
   }
 
 
-  @Get(':companyId/pending')
+  @Get('pending')
+  @Auth('MANAGER')
   @ApiOperation({
     summary: 'Listar solicitações pendentes',
     description:
       'Retorna todas as solicitações de match feitas por startups ainda pendentes de avaliação pela empresa.',
   })
-  @ApiParam({
-    name: 'companyId',
-    description: 'ID da empresa que deseja listar suas solicitações pendentes',
-    example: 'c22f1343-84ac-49b0-93e5-1d56af4e6e57',
-  })
   @ApiResponse({
     status: 200,
     description: 'Lista de conexões pendentes retornada com sucesso.',
   })
-  getPending(@Param('companyId') companyId: string) {
+  getPending(@User('companyId') companyId: string) {
     return this.service.getPendingConnections(companyId);
   }
 
 
-  @Get(':companyId/matched')
+  @Get('matched')
+  @Auth('MANAGER', 'EVALUATOR')
   @ApiOperation({
     summary: 'Listar conexões aprovadas',
     description:
       'Retorna todas as conexões que já foram aceitas pela empresa (status "MATCH").',
   })
-  @ApiParam({
-    name: 'companyId',
-    description: 'ID da empresa que deseja listar suas conexões aprovadas',
-    example: 'c22f1343-84ac-49b0-93e5-1d56af4e6e57',
-  })
   @ApiResponse({
     status: 200,
     description: 'Lista de conexões aprovadas retornada com sucesso.',
   })
-  getMatched(@Param('companyId') companyId: string) {
+  getMatched(@User('companyId') companyId: string) {
     return this.service.getApprovedConnections(companyId);
   }
 }
