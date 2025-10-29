@@ -7,14 +7,11 @@ import {
   Delete,
   Query,
   Put,
-  ForbiddenException,
-  ConflictException,
-  InternalServerErrorException,
 } from '@nestjs/common';
 import { StartupService } from './startup.service';
 import { CreateStartupDto } from './dto/create-startup.dto';
 import { UpdateStartupDto } from './dto/update-startup.dto';
-import { ApiBody, ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBody, ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Segment, Technology } from '@prisma/client';
 import { StartupResponseDto } from './dto/startup-response.dto';
 import { CreateStartupAndUserDto } from './dto/create-startup-and-user.dto';
@@ -27,6 +24,7 @@ export class StartupController {
   constructor(private readonly startupService: StartupService) { }
 
   @Post()
+  @Auth('ADMIN')
   @ApiOperation({ summary: 'Cria uma nova startup' })
   @ApiResponse({
     status: 201,
@@ -45,6 +43,7 @@ export class StartupController {
 
 
   @Get()
+  @Auth('ADMIN')
   @ApiResponse({
     status: 200,
     description: 'Lista paginada de startups retornada com sucesso.',
@@ -72,7 +71,6 @@ export class StartupController {
   @ApiResponse({
     status: 200,
     description: 'Lista paginada de startups retornada com sucesso.',
-    // se você tiver um DTO de resposta, pode usar `type: StartupDto`
   })
   @ApiResponse({ status: 400, description: 'Parâmetros inválidos.' })
   async findAll(
@@ -86,6 +84,7 @@ export class StartupController {
   }
 
   @Get(':id')
+  @Auth('ADMIN', 'MANAGER', 'EVALUATOR', 'STARTUP')
   @ApiOperation({ summary: 'Busca uma startup pelo ID' })
   @ApiResponse({
     status: 200,
@@ -148,6 +147,7 @@ export class StartupController {
   }
 
   @Put(':id')
+  @Auth('ADMIN', 'STARTUP')
   @ApiOperation({ summary: 'Atualiza uma startup pelo ID' })
   @ApiResponse({
     status: 200,
@@ -163,6 +163,7 @@ export class StartupController {
   }
 
   @Delete(':id')
+  @Auth('ADMIN', 'STARTUP')
   @ApiOperation({ summary: 'Remove uma startup pelo ID' })
   @ApiResponse({
     status: 200,

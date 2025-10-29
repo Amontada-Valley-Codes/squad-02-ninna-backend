@@ -78,6 +78,7 @@ export class AuthController {
 
 
   @Post('forgot-password')
+  @Auth('ADMIN', 'MANAGER', 'EVALUATOR', 'COMMON', 'STARTUP')
   @ApiOperation({ summary: 'Solicita link de redefinição de senha' })
   @ApiBody({
     schema: {
