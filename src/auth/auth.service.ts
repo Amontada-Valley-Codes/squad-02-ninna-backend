@@ -58,6 +58,7 @@ export class AuthService {
       email: user.email,
       role: user.role,
       companyId: user.companyId,
+      startup: user.startupId,
       status: user.status,
     };
 
@@ -102,42 +103,49 @@ export class AuthService {
    * @returns Mensagem de sucesso e link de convite
    */
   async createInvite(
-    dto: InviteDto,
-    companyId: string,
-  ) {
-    const token = randomUUID();
-    const expiresAt = new Date();
-    expiresAt.setDate(expiresAt.getDate() + 7); // 7 dias
-
-    const invite = await this.prisma.invite.create({
-      data: {
-        email: dto.email,
-        role: dto.role,
-        phone: dto.phone,
-        companyId,
-        token,
-        expiresAt,
-      },
-    });
-
-    const link = `http://plataforma-inovacao-squad02-front-e.vercel.app/signinInvite?token=${token}`; // http://localhost:3000/signinInvite?token=${token}
-    const zap = `https://plataforma-inovacao-squad02-front-e.vercel.app/signinInvite?token=${token}` 
-
-    // Envia o e-mail de convite (sem bloquear retorno)
-    this.mailService
-      .sendInviteEmail(dto.email, link)
-      .catch((err) =>
-        this.logger.error(
-          `Erro ao enviar convite para ${dto.email}: ${err.message}`,
-        ),
-      );
-
-    return {
-      message: 'Convite criado com sucesso',
-      inviteLink: link,
-      zap
-    };
+  dto: InviteDto,
+  companyId?: string,
+  startupId?: string,
+) {
+  if (!companyId && !startupId) {
+    throw new BadRequestException('É necessário fornecer companyId ou startupId');
   }
+
+  const token = randomUUID();
+  const expiresAt = new Date();
+  expiresAt.setDate(expiresAt.getDate() + 7); // expira em 7 dias
+
+  const invite = await this.prisma.invite.create({
+    data: {
+      email: dto.email,
+      role: dto.role,
+      phone: dto.phone,
+      companyId,
+      startupId,
+      token,
+      expiresAt,
+    },
+  });
+
+  const link = `https://plataforma-inovacao-squad02-front-e.vercel.app/signinInvite?token=${token}`;
+  const zap = `https://plataforma-inovacao-squad02-front-e.vercel.app/signinInvite?token=${token}`;
+
+  // Envia o e-mail de convite (sem bloquear o retorno)
+  this.mailService
+    .sendInviteEmail(dto.email, link)
+    .catch((err) =>
+      this.logger.error(
+        `Erro ao enviar convite para ${dto.email}: ${err.message}`,
+      ),
+    );
+
+  return {
+    message: 'Convite criado com sucesso',
+    inviteLink: link,
+    zap,
+  };
+}
+
 
   /**
    * Registra um usuário a partir de um convite recebido.
