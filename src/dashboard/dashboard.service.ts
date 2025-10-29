@@ -34,31 +34,42 @@ export class DashboardService {
      * Retorna a quantidade de usuários por empresa.
      */
     async getUsersPerCompany(page: number, limit: number, user) {
-        const skip = (page - 1) * limit;
-        const where =
-            user.role === 'ADMIN'
-                ? {}
-                : { id: user.companyId ?? undefined };
+        // Garante que page e limit sejam válidos
+        const safePage = Math.max(page || 1, 1);
+        const safeLimit = Math.max(limit || 10, 1);
+        const skip = (safePage - 1) * safeLimit;
 
+        // Filtro seguro de empresa
+        let where: any = {};
+
+        // Se o usuário não for ADMIN e tiver uma empresa associada
+        if (user?.role !== 'ADMIN' && user?.companyId) {
+            where.id = user.companyId;
+        }
+
+        // Busca as empresas e o total em paralelo
         const [companies, total] = await Promise.all([
             this.prisma.company.findMany({
                 skip,
-                take: limit,
+                take: safeLimit,
                 where,
                 include: { users: true },
             }),
             this.prisma.company.count({ where }),
         ]);
 
+        // Mapeia o retorno removendo o campo 'password' dos usuários
         const data = companies.map((company) => ({
             companyId: company.id,
             companyName: company.name,
             totalUsers: company.users.length,
-            users: company.users.map(({ password, ...u }) => u),
+            users: company.users.map(({ password, ...u }) => u), // remove o campo sensível
         }));
 
-        return { total, page, limit, data };
+        // Retorno estruturado e seguro
+        return { total, page: safePage, limit: safeLimit, data };
     }
+
 
     /**
      * Retorna estatísticas de empresas (usuários e desafios).
@@ -282,30 +293,32 @@ export class DashboardService {
      * Retorna quantidade de POCs realizadas.
      */
     async getPOCsCount(page: number, limit: number, user) {
-        const where = {
-            status: ConnectionStatus.POC_INVITATION,
-            ...(user.role === 'ADMIN' ? {} : { companyId: user.companyId ?? undefined }),
-        };
+        const where: any = { status: ConnectionStatus.POC_INVITATION };
+
+        if (user && user.role !== 'ADMIN') {
+            if (user.companyId) {
+                where.companyId = user.companyId;
+            }
+        }
 
         const total = await this.prisma.challengeStartupConnection.count({ where });
-        const data = [{ name: 'POCs Realizadas', total }];
 
-        return { total, page, limit, data };
+        return { total, page, limit };
     }
 
     /**
      * Retorna quantidade de ideias submetidas.
      */
     async getIdeasCount(page: number, limit: number, user) {
-        const where =
-            user.role === 'ADMIN'
-                ? {}
-                : { companyId: user.companyId ?? undefined };
+        let where: any = {};
+
+        if (user?.role !== 'ADMIN' && user?.companyId) {
+            where.companyId = user.companyId;
+        }
 
         const total = await this.prisma.idea.count({ where });
-        const data = [{ name: 'Ideias Submetidas', total }];
 
-        return { total, page, limit, data };
+        return { total, page, limit };
     }
 
     /**
@@ -313,16 +326,15 @@ export class DashboardService {
      */
 
     async getActiveChallengesCount(page: number, limit: number, user) {
-        const where = {
-            status: ConnectionStatus.POC_INVITATION, // ✅ enum, não string
-            ...(user.role === 'ADMIN' ? {} : { companyId: user.companyId ?? undefined }),
-        };
+        const where: any = { status: ConnectionStatus.POC_INVITATION };
+
+        if (user?.role !== 'ADMIN' && user?.companyId) {
+            where.companyId = user.companyId;
+        }
 
         const total = await this.prisma.challengeStartupConnection.count({ where });
 
-        const data = [{ name: 'Desafios Ativos', total }];
-
-        return { total, page, limit, data };
+        return { total, page, limit };
     }
 
 
