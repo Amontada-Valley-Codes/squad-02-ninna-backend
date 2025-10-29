@@ -7,13 +7,19 @@ import {
   Delete,
   Query,
   Put,
+  ForbiddenException,
+  ConflictException,
+  InternalServerErrorException,
 } from '@nestjs/common';
 import { StartupService } from './startup.service';
 import { CreateStartupDto } from './dto/create-startup.dto';
 import { UpdateStartupDto } from './dto/update-startup.dto';
-import { ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBody, ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Segment, Technology } from '@prisma/client';
 import { StartupResponseDto } from './dto/startup-response.dto';
+import { CreateStartupAndUserDto } from './dto/create-startup-and-user.dto';
+import { Auth, User } from 'src/auth/guard/auth.decorator';
+import { CreateStartupWithUserResponseDto } from './dto/create-startup-with-user-response.dto';
 
 @ApiTags('Startups')
 @Controller('startup')
@@ -37,19 +43,9 @@ export class StartupController {
     return this.startupService.create(createStartupDto);
   }
 
-  // @Get()
-  // @ApiOperation({ summary: 'Retorna todas as startups' })
-  // @ApiResponse({
-  //   status: 200,
-  //   description: 'Lista de startups.',
-  //   type: [StartupResponseDto],
-  // })
-  // async findAll(): Promise<StartupResponseDto[]> {
-  //   return this.startupService.findAll();
-  // }
 
   @Get()
-   @ApiResponse({
+  @ApiResponse({
     status: 200,
     description: 'Lista paginada de startups retornada com sucesso.',
     type: [StartupResponseDto],
@@ -177,5 +173,22 @@ export class StartupController {
   async remove(@Param('id') id: string): Promise<{ message: string }> {
     await this.startupService.remove(id);
     return { message: 'Startup removida com sucesso.' };
+  }
+
+  @Post('create/user')
+  @Auth('ADMIN')
+  @ApiOperation({ summary: 'Cria uma startup e o usuário principal' })
+  @ApiBody({ type: CreateStartupAndUserDto })
+  @ApiResponse({ status: 201, description: 'Startup criada com sucesso', type: CreateStartupWithUserResponseDto })
+  @ApiResponse({ status: 403, description: 'Usuário não tem permissão (não é Admin)' })
+  @ApiResponse({ status: 409, description: 'Startup ou usuário já existe' })
+  @ApiResponse({ status: 500, description: 'Erro interno do servidor' })
+  async createStartup(
+    @User('sub') user: string,
+    @Body() dto: CreateStartupAndUserDto,
+  ) {
+
+    return await this.startupService.createStartupWithUser(user, dto);
+
   }
 }

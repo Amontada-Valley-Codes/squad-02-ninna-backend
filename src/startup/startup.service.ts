@@ -1,16 +1,21 @@
-import { ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { ConflictException, ForbiddenException, Injectable, InternalServerErrorException, Logger, NotFoundException } from '@nestjs/common';
 import { CreateStartupDto } from './dto/create-startup.dto';
 import { UpdateStartupDto } from './dto/update-startup.dto';
 import { PrismaService } from 'src/prisma/prisma.service';
 import * as fs from 'fs';
 import * as path from 'path';
 import { Segment, Technology, StartupStage } from '@prisma/client';
+import { CreateStartupAndUserDto } from './dto/create-startup-and-user.dto';
+import { AuthService } from 'src/auth/auth.service';
 
 @Injectable()
 export class StartupService {
   private readonly logger = new Logger(StartupService.name);
 
-  constructor(private prisma: PrismaService) { }
+  constructor(
+    private authService: AuthService,
+    private prisma: PrismaService
+  ) { }
 
   // Criar nova startup
   async create(createStartup: CreateStartupDto) {
@@ -30,12 +35,6 @@ export class StartupService {
 
     return newStartup;
   }
-
-
-  // Retornar todas as startups
-  // async findAll() {
-  //   return this.prisma.startup.findMany();
-  // }
 
   async findAll(page: number = 1, limit: number = 10) {
     const skip = (page - 1) * limit;
@@ -60,8 +59,6 @@ export class StartupService {
   }
 
 
-
-
   async findOne(id: string) {
     const startup = await this.prisma.startup.findUnique({ where: { id } });
     if (!startup) {
@@ -84,12 +81,6 @@ export class StartupService {
     });
   }
 
-  // Filtrar por problemas que resolve (ao menos um)
-  // async filterProblemItSolves(problem: string[]) {
-  //   return this.prisma.startup.findMany({
-  //     where: { problems: { hasSome: problem } },
-  //   });
-  // }
 
   // Atualizar startup
   async update(id: string, updateStartup: UpdateStartupDto) {
@@ -115,6 +106,49 @@ export class StartupService {
 
     return this.prisma.startup.delete({ where: { id } });
   }
+
+
+  async createStartupWithUser(userId, dto: CreateStartupAndUserDto) {
+    // Verifica se o usuário é ADMIN global
+    const admin = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!admin || admin.role !== 'ADMIN') {
+      throw new ForbiddenException('Somente o Admin global pode criar startups');
+    }
+
+    try {
+      // Cria a startup
+      const newStartup = await this.prisma.startup.create({
+        data: {
+          name: dto.name,
+          cnpj: dto.cnpj,
+          segment: dto.segment,
+          technologies: dto.technologies,
+          problems: dto.problems,
+          stage: dto.stage,
+          location: dto.location,
+          founders: dto.founders,
+          pitch: dto.pitch,
+          links: dto.links,
+        },
+      });
+
+
+      const usaerStartup = await this.authService.createInvite({
+        email: dto.userEmail,
+        phone: dto.userPhone,
+        role: 'STARTUP',
+      }, undefined, newStartup.id);
+
+      return { newStartup, usaerStartup }
+
+    } catch (error) {
+      if (error.code === 'P2002') {
+        throw new ConflictException(`Já existe um registro com este ${error.meta.target}`);
+      }
+      throw new InternalServerErrorException(error, 'Erro ao criar startup e usuário');
+    }
+  }
+
 
   // Popular base com JSON
   async seedStartups() {

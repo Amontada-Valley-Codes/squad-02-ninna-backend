@@ -19,32 +19,35 @@ model Company {
   updatedAt   DateTime @updatedAt // Atualizado em
 
   // Relações
-  users      User[] // Usuários da empresa
-  challenges Challenge[] // Desafios criados pela empresa
-  invites    Invite[] // Convites enviados
-  ideas      Idea[] // Ideias da empresa
+  users       User[] // Usuários da empresa
+  challenges  Challenge[] // Desafios criados pela empresa
+  invites     Invite[] // Convites enviados
+  ideas       Idea[] // Ideias da empresa
   connections ChallengeStartupConnection[]
 }
 
 model User {
-  id        String     @id @default(uuid()) // ID único
-  companyId String? // FK para a empresa (opcional)
-  name      String // Nome
-  email     String     @unique // Email único
-  password  String // Senha (hash)
-  role      UserRole // Papel do usuário
-  phone     String? // Telefone (opcional)
-  pictures  Json? // URLs das fotos do usuário
-  status    UserStatus @default(ACTIVE) // Status do usuário
-  createdAt DateTime   @default(now()) // Criado em
-  updatedAt DateTime   @updatedAt // Atualizado em
+  id        String     @id @default(uuid())
+  companyId String? // FK para a empresa (opcional), só usada para usuários de empresa
+  startupId String? // FK para a startup (opcional)
+  name      String
+  email     String     @unique
+  password  String
+  role      UserRole
+  phone     String?
+  pictures  Json?
+  status    UserStatus @default(ACTIVE)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
 
   // Relações
-  company       Company?       @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  challenges    Challenge[] // Desafios criados pelo usuário
-  ideas         Idea[] // Ideias criadas pelo usuário
-  ideaComments  IdeaComment[] // Comentários que o usuário fez em ideias
-  ideaLikes     IdeaLike[] // Likes dados pelo usuário em ideias
+  company Company? @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  startup Startup? @relation("StartupUsers", fields: [startupId], references: [id], onDelete: Cascade)
+
+  challenges    Challenge[]
+  ideas         Idea[]
+  ideaComments  IdeaComment[]
+  ideaLikes     IdeaLike[]
   passwordReset PasswordReset?
 }
 
@@ -53,6 +56,7 @@ enum UserRole {
   EVALUATOR
   MANAGER
   ADMIN
+  STARTUP
 }
 
 enum UserStatus {
@@ -62,18 +66,20 @@ enum UserStatus {
 }
 
 model Invite {
-  id        String   @id @default(uuid()) // ID do convite
-  email     String // Email do convidado
-  role      UserRole // Papel do futuro usuário
-  phone     String // Número de telefone do convidado
-  companyId String // FK da empresa
-  token     String   @unique // Token único
-  used      Boolean  @default(false) // Se o convite já foi usado
-  expiresAt DateTime // Data de expiração
-  createdAt DateTime @default(now()) // Criado em
-  updatedAt DateTime @updatedAt // Atualizado em
+  id        String   @id @default(uuid())
+  email     String
+  role      UserRole
+  phone     String
+  companyId String? // FK da empresa (opcional)
+  startupId String? // FK da startup (opcional)
+  token     String   @unique
+  used      Boolean  @default(false)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  company Company? @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  startup Startup? @relation("StartupInvites", fields: [startupId], references: [id], onDelete: Cascade)
 }
 
 model PasswordReset {
@@ -104,11 +110,11 @@ model Challenge {
   updatedAt   DateTime        @updatedAt // Atualizado em
 
   // Relações
-  company     Company                      @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  creator     User                         @relation(fields: [userId], references: [id], onDelete: Cascade)
-  connections ChallengeStartupConnection[] // Conexões com startups
-  ideas       Idea[] // Ideias submetidas ao desafio
-  checklist   Checklist? // Relação 1:1 com Checklist (opcional)
+  company           Company                      @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  creator           User                         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  connections       ChallengeStartupConnection[] // Conexões com startups
+  ideas             Idea[] // Ideias submetidas ao desafio
+  checklist         Checklist? // Relação 1:1 com Checklist (opcional)
   detailedScreening DetailedScreening?
 }
 
@@ -184,21 +190,23 @@ model IdeaLike {
 // 🚀 STARTUPS & CONNECTIONS (Startups e Conexões)
 // ======================================================
 model Startup {
-  id           String       @id @default(uuid()) // ID único
-  name         String // Nome da startup
-  cnpj         String       @unique // CNPJ único
-  segment      Segment[] // Segmentos de atuação
-  technologies Technology[] // Tecnologias utilizadas
-  problems     String? // Problemas resolvidos
-  stage        StartupStage // Estágio atual
-  location     String // Localização
-  founders     String[] // Fundadores
-  pitch        String // Pitch da startup
-  links        String[] // Links úteis
-  createdAt    DateTime     @default(now()) // Criado em
-  updatedAt    DateTime     @updatedAt // Atualizado em
+  id           String       @id @default(uuid())
+  name         String
+  cnpj         String       @unique
+  segment      Segment[]
+  technologies Technology[]
+  problems     String?
+  stage        StartupStage
+  location     String
+  founders     String[]
+  pitch        String
+  links        String[]
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
 
-  connections ChallengeStartupConnection[] // Conexões com desafios
+  users   User[]   @relation("StartupUsers")
+  invites Invite[] @relation("StartupInvites")
+  connections ChallengeStartupConnection[]
 }
 
 enum StartupStage {
@@ -264,8 +272,6 @@ model ChallengeStartupConnection {
   company   Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
 }
 
-
-
 enum ConnectionStatus {
   MATCH
   INTEREST
@@ -274,7 +280,7 @@ enum ConnectionStatus {
 }
 
 // ======================================================
-// ✅ STARTUPS & CONNECTIONS (Startups e Conexões)
+// ✅ 
 // ======================================================
 model Checklist {
   id                   String   @id @default(uuid()) // Identificador único
@@ -303,44 +309,42 @@ enum Status {
 }
 
 model DetailedScreening {
-  id                      String   @id @default(uuid())
-  challengeId             String   @unique
-  
-  innovation              String
-  innovationNote          Int
-  
-  technicalFeasibility     String
-  feasibilityNote          Int
-  
-  marketPotential          String
-  potentialNote            Int
-  
-  socialImpact             String
-  impactNote               Int
-  
-  profitability            String
-  profitabilityNote        Int
-  
-  implementationTime       String
-  implementationNote       Int
-  
-  scalability              String
-  scalabilityNote          Int
-  
+  id          String @id @default(uuid())
+  challengeId String @unique
+
+  innovation     String
+  innovationNote Int
+
+  technicalFeasibility String
+  feasibilityNote      Int
+
+  marketPotential String
+  potentialNote   Int
+
+  socialImpact String
+  impactNote   Int
+
+  profitability     String
+  profitabilityNote Int
+
+  implementationTime String
+  implementationNote Int
+
+  scalability     String
+  scalabilityNote Int
+
   competitiveDifferentiation String
-  differentiationNote      Int
-  
-  sustainability           String
-  sustainabilityNote       Int
-  
-  strategicAlignment       String
-  strategicNote            Int
-  
-  score                    Int
-  createdAt                DateTime @default(now())
-  updatedAt                DateTime @updatedAt
+  differentiationNote        Int
 
-  challenge                Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  sustainability     String
+  sustainabilityNote Int
 
+  strategicAlignment String
+  strategicNote      Int
+
+  score     Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  challenge Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
 }
-
