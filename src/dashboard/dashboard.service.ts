@@ -273,17 +273,17 @@ export class DashboardService {
     /**
      * Retorna quantidade de POCs realizadas.
      */
-async getPOCsCount(page: number, limit: number, user) {
-    const where = {
-        status: ConnectionStatus.POC_INVITATION,
-        ...(user.role === 'ADMIN' ? {} : { companyId: user.companyId ?? undefined }),
-    };
+    async getPOCsCount(page: number, limit: number, user) {
+        const where = {
+            status: ConnectionStatus.POC_INVITATION,
+            ...(user.role === 'ADMIN' ? {} : { companyId: user.companyId ?? undefined }),
+        };
 
-    const total = await this.prisma.challengeStartupConnection.count({ where });
-    const data = [{ name: 'POCs Realizadas', total }];
+        const total = await this.prisma.challengeStartupConnection.count({ where });
+        const data = [{ name: 'POCs Realizadas', total }];
 
-    return { total, page, limit, data };
-}
+        return { total, page, limit, data };
+    }
 
     /**
      * Retorna quantidade de ideias submetidas.
@@ -303,17 +303,20 @@ async getPOCsCount(page: number, limit: number, user) {
     /**
      * Retorna quantidade de desafios ativos.
      */
-async getActiveChallengesCount(page: number, limit: number, user) {
-    const where = {
-        status: ChallengeStatus.ACTIVE, // 👈 enum correto
-        ...(user.role === 'ADMIN' ? {} : { companyId: user.companyId ?? undefined }),
-    };
 
-    const total = await this.prisma.challenge.count({ where });
-    const data = [{ name: 'Desafios Ativos', total }];
+    async getActiveChallengesCount(page: number, limit: number, user) {
+        const where = {
+            status: ConnectionStatus.POC_INVITATION, // ✅ enum, não string
+            ...(user.role === 'ADMIN' ? {} : { companyId: user.companyId ?? undefined }),
+        };
 
-    return { total, page, limit, data };
-}
+        const total = await this.prisma.challengeStartupConnection.count({ where });
+
+        const data = [{ name: 'Desafios Ativos', total }];
+
+        return { total, page, limit, data };
+    }
+
 
 
     /**
