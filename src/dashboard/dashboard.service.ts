@@ -157,12 +157,18 @@ export class DashboardService {
     /**
      * Retorna total de desafios criados por mês em um ano.
      */
-    async getChallengesTimeline(year?: number, user?) {
-        const currentYear = year || new Date().getFullYear();
+    async getChallengesTimeline(year: number, user) {
+        // Garante que o ano seja um número válido
+        const parsedYear = Number(year);
+        const currentYear = !isNaN(parsedYear) && parsedYear > 1900 ? parsedYear : new Date().getFullYear();
+
+        const startDate = new Date(`${currentYear}-01-01T00:00:00.000Z`);
+        const endDate = new Date(`${currentYear + 1}-01-01T00:00:00.000Z`);
+
         const where = {
             createdAt: {
-                gte: new Date(`${currentYear}-01-01`),
-                lt: new Date(`${currentYear + 1}-01-01`),
+                gte: startDate,
+                lt: endDate,
             },
             ...(user?.role === 'ADMIN' ? {} : { companyId: user?.companyId ?? undefined }),
         };
@@ -186,8 +192,10 @@ export class DashboardService {
         }));
 
         const totalChallenges = monthly.reduce((acc, m) => acc + m.totalChallenges, 0);
+
         return { year: currentYear, totalChallenges, monthly };
     }
+
 
     /**
      * Retorna desafios concluídos (status EXPIRED/INACTIVE).
