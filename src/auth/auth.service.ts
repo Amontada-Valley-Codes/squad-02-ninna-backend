@@ -172,8 +172,9 @@ export class AuthService {
         password: hashedPassword,
         role: invite.role,
         companyId: invite.companyId,
+        startupId: invite.startupId,
       },
-      select: { id: true, name: true, email: true, role: true, companyId: true },
+      select: { id: true, name: true, email: true, role: true, companyId: true, startupId: true },
     });
 
     await this.prisma.invite.update({
