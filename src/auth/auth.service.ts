@@ -58,7 +58,7 @@ export class AuthService {
       email: user.email,
       role: user.role,
       companyId: user.companyId,
-      startup: user.startupId,
+      startupId: user.startupId,
       status: user.status,
     };
 
