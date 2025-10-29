@@ -4,7 +4,7 @@ import { PrismaService } from 'src/prisma/prisma.service';
 
 @Injectable()
 export class DashboardService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService) { }
 
   /**
    * Retorna todos os usuários paginados.
@@ -239,16 +239,26 @@ export class DashboardService {
     const where: any = {};
     if (user?.role !== 'ADMIN' && user?.companyId) where.companyId = user.companyId;
 
+    // Pega a contagem de desafios agrupados por etapa existentes
     const allStages = await this.prisma.challenge.groupBy({
       by: ['funnelStage'],
       where,
       _count: { id: true },
     });
 
-    const paginated = allStages.slice(skip, skip + limit);
-    const data = paginated.map((s) => ({ stage: s.funnelStage, total: s._count.id }));
+    // Lista de todas as etapas possíveis
+    const funnelStages = Object.values(FunnelStage);
 
-    return { total: allStages.length, page: page, limit: limit, data };
+    // Garante que todas as etapas estejam presentes
+    const completeData = funnelStages.map((stage) => {
+      const found = allStages.find((s) => s.funnelStage === stage);
+      return { stage, total: found ? found._count.id : 0 };
+    });
+
+    // Aplica paginação manual
+    const paginated = completeData.slice(skip, skip + limit);
+
+    return { total: completeData.length, page: page, limit: limit, data: paginated };
   }
 
   /**
