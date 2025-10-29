@@ -23,6 +23,7 @@ model Company {
   challenges Challenge[] // Desafios criados pela empresa
   invites    Invite[] // Convites enviados
   ideas      Idea[] // Ideias da empresa
+  connections ChallengeStartupConnection[]
 }
 
 model User {
@@ -253,13 +254,17 @@ model ChallengeStartupConnection {
   id          String           @id @default(uuid()) // ID único
   challengeId String // FK do desafio
   startupId   String // FK da startup
+  companyId   String // FK da empresa
   status      ConnectionStatus @default(MATCH) // Status da conexão
   createdAt   DateTime         @default(now()) // Criado em
   updatedAt   DateTime         @updatedAt // Atualizado em
 
   challenge Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
   startup   Startup   @relation(fields: [startupId], references: [id], onDelete: Cascade)
+  company   Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
 }
+
+
 
 enum ConnectionStatus {
   MATCH
