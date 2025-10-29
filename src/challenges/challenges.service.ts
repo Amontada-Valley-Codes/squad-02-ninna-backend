@@ -61,12 +61,12 @@ export class ChallengesService {
    * @returns Lista de desafios filtrados
    */
   async allStatusInternal(
-    status?: ChallengeStatus,
-    funnelStage?: FunnelStage,
-    companyId?: string,
+    status: ChallengeStatus,
+    funnelStage: FunnelStage,
+    companyId: string,
   ) {
     const orFilters: any[] = [
-      { visibility: Visibility.PUBLIC },
+      { visibility: Visibility.PUBLIC, companyId },
       { visibility: Visibility.INTERNAL, companyId },
     ];
 
