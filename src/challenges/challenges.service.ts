@@ -263,71 +263,45 @@ export class ChallengesService {
    * @param visibility Filtro de visibilidade ('INTERNAL' | 'PUBLIC' | 'ALL')
    * @returns Lista de desafios
    */
- // Service
-async findChallenges(
-  companyId: string,
-  visibility?: 'INTERNAL' | 'PUBLIC' | 'ALL',
-  page = 1,
-  pageSize = 10,
-) {
-  const visibilityFilter = visibility && visibility !== 'ALL' ? visibility : undefined;
-  const skip = (page - 1) * pageSize;
+  // Service
+  async findChallenges(
+    companyId: string,
+    visibility?: 'INTERNAL' | 'PUBLIC' | 'ALL',
+    page = 1,
+    pageSize = 10,
+  ) {
+    const visibilityFilter = visibility && visibility !== 'ALL' ? visibility : undefined;
+    const skip = (page - 1) * pageSize;
 
-  const [total, challenges] = await Promise.all([
-    this.prisma.challenge.count({
-      where: {
-        companyId,
-        ...(visibilityFilter ? { visibility: visibilityFilter } : {}),
-      },
-    }),
-    this.prisma.challenge.findMany({
-      where: {
-        companyId,
-        ...(visibilityFilter ? { visibility: visibilityFilter } : {}),
-      },
-      include: {
-        company: { select: { name: true } },
-      },
-      orderBy: { startDate: 'desc' },
-      skip,
-      take: pageSize,
-    }),
-  ]);
+    const [total, challenges] = await Promise.all([
+      this.prisma.challenge.count({
+        where: {
+          companyId,
+          ...(visibilityFilter ? { visibility: visibilityFilter } : {}),
+        },
+      }),
+      this.prisma.challenge.findMany({
+        where: {
+          companyId,
+          ...(visibilityFilter ? { visibility: visibilityFilter } : {}),
+        },
+        include: {
+          company: { select: { name: true } },
+        },
+        orderBy: { startDate: 'desc' },
+        skip,
+        take: pageSize,
+      }),
+    ]);
 
-  const mapped = challenges.map(ch => ({
-    ...ch,
-    companyName: ch.company?.name || null,
-    company: undefined,
-  }));
+    const mapped = challenges.map(ch => ({
+      ...ch,
+      companyName: ch.company?.name || null,
+      company: undefined,
+    }));
 
-  return { data: mapped, total };
-}
-
-
-
-/**
- * Lista todos os desafios públicos com paginação, ordenados por criação.
- *
- * @param page Número da página (padrão: 1)
- * @param limit Quantidade de itens por página (padrão: 10)
- * @returns Objeto contendo: data (lista de desafios), total (total de registros), page e limit
- */
-// async findAllPublicChallengesPagination(page, limit) {
-//   const skip = (page - 1) * limit;
-
-//   const challenges = await this.prisma.challenge.findMany({
-//     where: { visibility: Visibility.PUBLIC },
-//     orderBy: { createdAt: 'desc' },
-//     skip,
-//     take: limit,
-//   });
-
-//   const total = await this.prisma.challenge.count({
-//     where: { visibility: Visibility.PUBLIC },
-//   });
-
-//   return { data: challenges, total, page, limit };
-// }
+    return { data: mapped, total };
+  }
 
 
   /**
@@ -393,32 +367,46 @@ async findChallenges(
   }
 
   async getChallengesByFunnel({ page = 1, limit = 10 }: { page?: number; limit?: number }) {
-  const skip = (page - 1) * limit;
+    const skip = (page - 1) * limit;
 
-  // Contagem total sem paginação (para informar total de etapas)
-  const totalStages = await this.prisma.challenge.groupBy({
-    by: ['funnelStage'],
-    _count: { id: true },
-  });
+    // Contagem total sem paginação (para informar total de etapas)
+    const totalStages = await this.prisma.challenge.groupBy({
+      by: ['funnelStage'],
+      _count: { id: true },
+    });
 
-  // Contagem paginada
-  const challenges = await this.prisma.challenge.groupBy({
-    by: ['funnelStage'],
-    _count: { id: true },
-    orderBy: { _count: { id: 'desc' } },
-    skip,
-    take: limit,
-  });
+    // Contagem paginada
+    const challenges = await this.prisma.challenge.groupBy({
+      by: ['funnelStage'],
+      _count: { id: true },
+      orderBy: { _count: { id: 'desc' } },
+      skip,
+      take: limit,
+    });
 
-  // Retorno estruturado
-  return {
-    page,
-    limit,
-    total: totalStages.length,
-    data: challenges.map(item => ({
-      stage: item.funnelStage,
-      total: item._count.id,
-    })),
-  };
- }
+    // Retorno estruturado
+    return {
+      page,
+      limit,
+      total: totalStages.length,
+      data: challenges.map(item => ({
+        stage: item.funnelStage,
+        total: item._count.id,
+      })),
+    };
+  }
+
+  async updateVisibility(challengeId: string, visibility: Visibility) {
+    const foundChallenge = await this.prisma.challenge.findUnique({
+      where: { id: challengeId },
+    });
+    if (!foundChallenge) throw new NotFoundException('Desafio não encontrado');
+
+    return await this.prisma.challenge.update({
+      where: { id: challengeId },
+      data: { visibility },
+    });
+  }
+
+
 }

@@ -1,5 +1,6 @@
 import {
-  Controller, Post, Get, Put, Delete, Param, Body, Query
+  Controller, Post, Get, Put, Delete, Param, Body, Query,
+  Patch
 } from '@nestjs/common';
 import {
   ApiTags, ApiOperation, ApiResponse, ApiParam, ApiBody, ApiQuery
@@ -11,6 +12,7 @@ import { ChallengeResponseDto } from './dto/challenge-response.dto';
 import { ChallengeResponsePrivateDto } from './dto/challengeResponsePrivat.dto';
 import { ChallengeStatus, FunnelStage } from '@prisma/client';
 import { Auth, User } from 'src/auth/guard/auth.decorator';
+import { UpdateVisibilityDto } from './dto/update-visibility.dto';
 
 @ApiTags('Internal/Challenges')
 @Controller('internal/challenges')
@@ -187,5 +189,28 @@ export class InternalChallengesController {
     @User('companyId') companyId: string,
   ) {
     return this.svc.removeInternal(id, companyId);
+  }
+
+  /**
+ * Atualiza a visibilidade de um desafio
+ * @param challengeId ID do desafio
+ * @param body Objeto com o novo valor de visibilidade
+ * @returns Desafio atualizado
+ */
+  @Patch(':challengeId/visibility')
+  @ApiOperation({ summary: 'Atualiza a visibilidade de um desafio' })
+  @ApiParam({ name: 'challengeId', description: 'ID do desafio' })
+  @ApiBody({ type: UpdateVisibilityDto })
+  @ApiResponse({ status: 200, description: 'Desafio atualizado com sucesso' })
+  @ApiResponse({ status: 404, description: 'Desafio não encontrado' })
+  async updateVisibility(
+    @Param('challengeId') challengeId: string,
+    @Body() body: UpdateVisibilityDto
+  ) {
+    const updatedChallenge = await this.svc.updateVisibility(
+      challengeId,
+      body.visibility
+    );
+    return updatedChallenge;
   }
 }
