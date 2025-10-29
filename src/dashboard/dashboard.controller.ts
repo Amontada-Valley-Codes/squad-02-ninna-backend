@@ -7,6 +7,7 @@ import {
 } from '@nestjs/swagger';
 import { DashboardService } from './dashboard.service';
 import { Auth, User } from 'src/auth/guard/auth.decorator';
+import { ChallengeExpiringSoonItemDto } from './dto/challenges-expiring-soon-response.dto';
 
 @ApiTags('Dashboard')
 @Controller('dashboard')
@@ -212,5 +213,32 @@ export class DashboardController {
   @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
   async getIdeasCount(@Query('page') page: number, @Query('limit') limit: number, @User() user) {
     return this.dashboardService.getIdeasCount(page, limit, user);
+  }
+
+   /**
+   * 🔹 Retorna todos os desafios que expiram dentro de 7 dias.
+   */
+  @Get('expiring-soon')
+  @ApiOperation({
+    summary: 'Listar desafios próximos do vencimento',
+    description:
+      'Retorna os desafios cuja data de término (`endDate`) está dentro dos próximos 7 dias. ' +
+      'Usuários ADMIN veem todos os desafios; demais usuários veem apenas os da sua empresa.',
+  })
+  @ApiQuery({ name: 'page', required: false, type: Number, example: 1, description: 'Número da página (paginação).' })
+  @ApiQuery({ name: 'limit', required: false, type: Number, example: 10, description: 'Quantidade de registros por página.' })
+  @ApiResponse({
+    status: 200,
+    description: 'Lista de desafios próximos do vencimento retornada com sucesso.',
+    type: ChallengeExpiringSoonItemDto
+  })
+  @ApiResponse({ status: 403, description: 'Usuário não autorizado.' })
+  @ApiResponse({ status: 500, description: 'Erro interno no servidor.' })
+  async getChallengesExpiringSoon(
+    @Query('page') page: number = 1,
+    @Query('limit') limit: number = 10,
+    @User() user: any,
+  ) {
+    return this.dashboardService.getChallengesExpiringSoon(page, limit, user);
   }
 }

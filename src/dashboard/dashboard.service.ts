@@ -305,4 +305,46 @@ export class DashboardService {
     const data = [{ name: 'Total de Usuários', total }];
     return { total, page, limit, data };
   }
+
+  /**
+   * Retorna desafios que expiram em até 7 dias.
+   */
+  async getChallengesExpiringSoon(page: number, limit: number, user) {
+    const skip = (page - 1) * limit;
+
+    const now = new Date();
+    const nextWeek = new Date();
+    nextWeek.setDate(now.getDate() + 7);
+
+    const where: any = {
+      endDate: {
+        gte: now,
+        lte: nextWeek,
+      },
+    };
+
+    // Filtra por empresa se não for ADMIN
+    if (user?.role !== 'ADMIN' && user?.companyId) {
+      where.companyId = user.companyId;
+    }
+
+    // Busca os desafios e o total em paralelo
+  const [challenges, total] = await Promise.all([
+    this.prisma.challenge.findMany({
+      skip,
+      take: limit,
+      where,
+      orderBy: { endDate: 'asc' },
+      select: {
+        name: true,
+        endDate: true,
+        status: true,
+      },
+    }),
+    this.prisma.challenge.count({ where }),
+  ]);
+
+  return { total, page: page, limit: limit, data: challenges };
+  }
+
 }
