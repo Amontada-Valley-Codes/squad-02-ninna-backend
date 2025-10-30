@@ -233,9 +233,6 @@ export class DashboardController {
     @Query('limit') limit: number,
     @User() user,
   ) {
-    console.log(user);
-
-
     return this.dashboardService.getChallengesExpiringSoon(page, limit, user);
   }
 }

@@ -42,16 +42,10 @@ export class DashboardService {
       include: { users: true },
     });
 
-    const data = companies.map((company) => ({
-      companyId: company.id,
-      companyName: company.name,
-      totalUsers: company.users.length,
-      users: company.users.map(({ password, ...u }) => u), // remove password
-    }));
+    // Soma total de usuários das empresas retornadas
+    const total = companies.reduce((sum, company) => sum + company.users.length, 0);
 
-    const total = companies.length;
-
-    return { total, data };
+    return { totalUsers: total };
   }
 
   /**
