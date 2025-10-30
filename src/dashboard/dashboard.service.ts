@@ -27,30 +27,31 @@ export class DashboardService {
   /**
    * Retorna a quantidade de usuários por empresa.
    */
-  async getUsersPerCompany(page: number, limit: number, user) {
-    const skip = (page - 1) * limit;
+  async getUsersPerCompany(user) {
+    if (!user?.companyId && user?.role !== 'ADMIN') {
+      throw new Error('Usuário não possui empresa associada.');
+    }
 
     const where: any = {};
-    if (user?.role !== 'ADMIN' && user?.companyId) where.id = user.companyId;
+    if (user?.role !== 'ADMIN') {
+      where.id = user.companyId;
+    }
 
-    const [companies, total] = await Promise.all([
-      this.prisma.company.findMany({
-        skip,
-        take: limit,
-        where,
-        include: { users: true },
-      }),
-      this.prisma.company.count({ where }),
-    ]);
+    const companies = await this.prisma.company.findMany({
+      where,
+      include: { users: true },
+    });
 
     const data = companies.map((company) => ({
       companyId: company.id,
       companyName: company.name,
       totalUsers: company.users.length,
-      users: company.users.map(({ password, ...u }) => u),
+      users: company.users.map(({ password, ...u }) => u), // remove password
     }));
 
-    return { total, page: page, limit: limit, data };
+    const total = companies.length;
+
+    return { total, data };
   }
 
   /**
@@ -264,34 +265,47 @@ export class DashboardService {
   /**
    * Retorna quantidade de POCs realizadas.
    */
-  async getPOCsCount(page: number, limit: number, user) {
+  async getPOCsCount(user) {
     const where: any = { status: ConnectionStatus.POC_INVITATION };
     if (user?.role !== 'ADMIN' && user?.companyId) where.companyId = user.companyId;
 
     const total = await this.prisma.challengeStartupConnection.count({ where });
-    return { total, page, limit };
+    return { total };
   }
 
   /**
    * Retorna quantidade de ideias submetidas.
    */
-  async getIdeasCount(page: number, limit: number, user) {
+  async getIdeasCount(user) {
     const where: any = {};
     if (user?.role !== 'ADMIN' && user?.companyId) where.companyId = user.companyId;
 
     const total = await this.prisma.idea.count({ where });
-    return { total, page, limit };
+    return { total };
   }
 
   /**
    * Retorna quantidade de desafios ativos.
    */
-  async getActiveChallengesCount(page: number, limit: number, user) {
-    const where: any = { status: ConnectionStatus.POC_INVITATION };
-    if (user?.role !== 'ADMIN' && user?.companyId) where.companyId = user.companyId;
+  async getActiveChallengesCount(user: any) {
+    // Condição base: apenas desafios ativos
+    const where: any = { status: ChallengeStatus.ACTIVE };
 
-    const total = await this.prisma.challengeStartupConnection.count({ where });
-    return { total, page, limit };
+    // Restringe por empresa caso o usuário não seja ADMIN
+    if (user && typeof user === 'object') {
+      if (user.role !== 'ADMIN' && user.companyId) {
+        where.companyId = user.companyId;
+      }
+    }
+
+    try {
+      // Consulta segura ao banco de dados
+      const total = await this.prisma.challenge.count({ where });
+      return { total };
+    } catch (error) {
+      console.error('Erro ao contar desafios ativos:', error);
+      throw new Error('Não foi possível obter o total de desafios ativos.');
+    }
   }
 
   /**
@@ -316,35 +330,35 @@ export class DashboardService {
     const nextWeek = new Date();
     nextWeek.setDate(now.getDate() + 7);
 
+    if (!user?.companyId) {
+      throw new Error('Usuário não possui empresa associada.');
+    }
+
     const where: any = {
+      companyId: user.companyId,
       endDate: {
         gte: now,
         lte: nextWeek,
       },
     };
 
-    // Filtra por empresa se não for ADMIN
-    if (user?.role !== 'ADMIN' && user?.companyId) {
-      where.companyId = user.companyId;
-    }
-
     // Busca os desafios e o total em paralelo
-  const [challenges, total] = await Promise.all([
-    this.prisma.challenge.findMany({
-      skip,
-      take: limit,
-      where,
-      orderBy: { endDate: 'asc' },
-      select: {
-        name: true,
-        endDate: true,
-        status: true,
-      },
-    }),
-    this.prisma.challenge.count({ where }),
-  ]);
+    const [challenges, total] = await Promise.all([
+      this.prisma.challenge.findMany({
+        skip,
+        take: limit,
+        where,
+        orderBy: { endDate: 'asc' },
+        select: {
+          name: true,
+          endDate: true,
+          status: true,
+        },
+      }),
+      this.prisma.challenge.count({ where }),
+    ]);
 
-  return { total, page: page, limit: limit, data: challenges };
+    return { total, page: page, limit: limit, data: challenges };
   }
 
 }
