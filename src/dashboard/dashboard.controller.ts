@@ -12,7 +12,7 @@ import { ChallengeExpiringSoonItemDto } from './dto/challenges-expiring-soon-res
 @ApiTags('Dashboard')
 @Controller('dashboard')
 export class DashboardController {
-  constructor(private readonly dashboardService: DashboardService) {}
+  constructor(private readonly dashboardService: DashboardService) { }
 
   // 👥 USUÁRIOS
   @Get('users')
@@ -47,10 +47,8 @@ export class DashboardController {
     summary: 'Usuários agrupados por empresa',
     description: 'Retorna uma listagem de usuários agrupados pela respectiva empresa.',
   })
-  @ApiQuery({ name: 'page', required: false, type: Number, example: 1, description: 'Número da página (ex: 1)' })
-  @ApiQuery({ name: 'limit', required: false, type: Number, example: 10, description: 'Quantidade de registros por página (ex: 10)' })
-  async getUsersPerCompany(@Query('page') page: number, @Query('limit') limit: number, @User() user) {
-    return this.dashboardService.getUsersPerCompany(page, limit, user);
+  async getUsersPerCompany(@User() user) {
+    return this.dashboardService.getUsersPerCompany(user);
   }
 
   @Get('users/total')
@@ -157,10 +155,8 @@ export class DashboardController {
     summary: 'Desafios ativos',
     description: 'Retorna o total de desafios com status ativo.',
   })
-  @ApiQuery({ name: 'page', required: false, type: Number, example: 1 })
-  @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
-  async getActiveChallengesCount(@Query('page') page: number, @Query('limit') limit: number, @User() user) {
-    return this.dashboardService.getActiveChallengesCount(page, limit, user);
+  async getActiveChallengesCount(@User() user) {
+    return this.dashboardService.getActiveChallengesCount(user);
   }
 
   // 🚀 STARTUPS
@@ -196,10 +192,9 @@ export class DashboardController {
     summary: 'Total de POCs',
     description: 'Retorna o número total de Provas de Conceito (POCs) realizadas.',
   })
-  @ApiQuery({ name: 'page', required: false, type: Number, example: 1 })
-  @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
-  async getPOCsCount(@Query('page') page: number, @Query('limit') limit: number, @User() user) {
-    return this.dashboardService.getPOCsCount(page, limit, user);
+
+  async getPOCsCount(@User() user) {
+    return this.dashboardService.getPOCsCount(user);
   }
 
   // 💭 IDEIAS
@@ -209,16 +204,15 @@ export class DashboardController {
     summary: 'Total de ideias',
     description: 'Retorna o total de ideias submetidas no sistema.',
   })
-  @ApiQuery({ name: 'page', required: false, type: Number, example: 1 })
-  @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
-  async getIdeasCount(@Query('page') page: number, @Query('limit') limit: number, @User() user) {
-    return this.dashboardService.getIdeasCount(page, limit, user);
+  async getIdeasCount(@User() user) {
+    return this.dashboardService.getIdeasCount(user);
   }
 
-   /**
-   * 🔹 Retorna todos os desafios que expiram dentro de 7 dias.
-   */
+  /**
+  * 🔹 Retorna todos os desafios que expiram dentro de 7 dias.
+  */
   @Get('expiring-soon')
+  @Auth('MANAGER', 'EVALUATOR')
   @ApiOperation({
     summary: 'Listar desafios próximos do vencimento',
     description:
@@ -235,9 +229,9 @@ export class DashboardController {
   @ApiResponse({ status: 403, description: 'Usuário não autorizado.' })
   @ApiResponse({ status: 500, description: 'Erro interno no servidor.' })
   async getChallengesExpiringSoon(
-    @Query('page') page: number = 1,
-    @Query('limit') limit: number = 10,
-    @User() user: any,
+    @Query('page') page: number,
+    @Query('limit') limit: number,
+    @User() user,
   ) {
     return this.dashboardService.getChallengesExpiringSoon(page, limit, user);
   }
