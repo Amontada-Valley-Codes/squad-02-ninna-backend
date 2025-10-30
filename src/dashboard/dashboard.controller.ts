@@ -194,7 +194,7 @@ export class DashboardController {
   })
 
   async getPOCsCount(@User() user) {
-    return this.dashboardService.getPOCsCount( user);
+    return this.dashboardService.getPOCsCount(user);
   }
 
   // 💭 IDEIAS
@@ -212,6 +212,7 @@ export class DashboardController {
   * 🔹 Retorna todos os desafios que expiram dentro de 7 dias.
   */
   @Get('expiring-soon')
+  @Auth('MANAGER', 'EVALUATOR')
   @ApiOperation({
     summary: 'Listar desafios próximos do vencimento',
     description:
@@ -232,6 +233,9 @@ export class DashboardController {
     @Query('limit') limit: number,
     @User() user,
   ) {
+    console.log(user);
+
+
     return this.dashboardService.getChallengesExpiringSoon(page, limit, user);
   }
 }
