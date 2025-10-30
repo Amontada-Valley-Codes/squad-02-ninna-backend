@@ -38,12 +38,12 @@ export class CreateChallengeDto {
   @IsDateString()
   endDate: string;
 
-  @ApiProperty({
-    enum: Visibility,
-    example: 'INTERNAL',
-    description: 'Visibilidade do desafio (PUBLIC ou INTERNAL)',
-  })
-  @IsEnum(Visibility)
-  visibility: Visibility;
+  // @ApiProperty({
+  //   enum: Visibility,
+  //   example: 'INTERNAL',
+  //   description: 'Visibilidade do desafio (PUBLIC ou INTERNAL)',
+  // })
+  // @IsEnum(Visibility)
+  // visibility: Visibility;
 }
 

@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsString, IsEmail, MinLength, IsOptional } from 'class-validator';
+import { IsString, IsEmail, MinLength, IsOptional, IsPhoneNumber } from 'class-validator';
 
 export class CreateCompanyAndManagerDto {
   @ApiProperty({
@@ -25,13 +25,6 @@ export class CreateCompanyAndManagerDto {
   description?: string;
 
   @ApiProperty({
-    description: 'Nome do gerente',
-    example: 'João Silva',
-  })
-  @IsString()
-  managerName: string;
-
-  @ApiProperty({
     description: 'E-mail do gerente',
     example: 'joao@empresa.com',
   })
@@ -39,11 +32,11 @@ export class CreateCompanyAndManagerDto {
   managerEmail: string;
 
   @ApiProperty({
-    description: 'Senha do gerente (mínimo 6 caracteres)',
-    example: '12345678',
+    description: 'Número de telefone do gerente (formato internacional recomendado)',
+    example: '+5511999998888',
   })
-  @IsString()
-  @MinLength(6)
-  managerPassword: string;
+  @IsPhoneNumber('BR')
+  managerPhone: string;
 }
+
 

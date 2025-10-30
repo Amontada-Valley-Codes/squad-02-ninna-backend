@@ -11,16 +11,20 @@ import {
 import { StartupService } from './startup.service';
 import { CreateStartupDto } from './dto/create-startup.dto';
 import { UpdateStartupDto } from './dto/update-startup.dto';
-import { ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBody, ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Segment, Technology } from '@prisma/client';
 import { StartupResponseDto } from './dto/startup-response.dto';
+import { CreateStartupAndUserDto } from './dto/create-startup-and-user.dto';
+import { Auth, User } from 'src/auth/guard/auth.decorator';
+import { CreateStartupWithUserResponseDto } from './dto/create-startup-with-user-response.dto';
 
 @ApiTags('Startups')
 @Controller('startup')
 export class StartupController {
-  constructor(private readonly startupService: StartupService) {}
+  constructor(private readonly startupService: StartupService) { }
 
   @Post()
+  @Auth('ADMIN')
   @ApiOperation({ summary: 'Cria uma nova startup' })
   @ApiResponse({
     status: 201,
@@ -37,18 +41,14 @@ export class StartupController {
     return this.startupService.create(createStartupDto);
   }
 
-  // @Get()
-  // @ApiOperation({ summary: 'Retorna todas as startups' })
-  // @ApiResponse({
-  //   status: 200,
-  //   description: 'Lista de startups.',
-  //   type: [StartupResponseDto],
-  // })
-  // async findAll(): Promise<StartupResponseDto[]> {
-  //   return this.startupService.findAll();
-  // }
 
- @Get()
+  @Get()
+  @Auth('ADMIN')
+  @ApiResponse({
+    status: 200,
+    description: 'Lista paginada de startups retornada com sucesso.',
+    type: [StartupResponseDto],
+  })
   @ApiOperation({
     summary: 'Listar startups com paginação',
     description:
@@ -71,7 +71,6 @@ export class StartupController {
   @ApiResponse({
     status: 200,
     description: 'Lista paginada de startups retornada com sucesso.',
-    // se você tiver um DTO de resposta, pode usar `type: StartupDto`
   })
   @ApiResponse({ status: 400, description: 'Parâmetros inválidos.' })
   async findAll(
@@ -85,6 +84,7 @@ export class StartupController {
   }
 
   @Get(':id')
+  @Auth('ADMIN', 'MANAGER', 'EVALUATOR', 'STARTUP')
   @ApiOperation({ summary: 'Busca uma startup pelo ID' })
   @ApiResponse({
     status: 200,
@@ -147,6 +147,7 @@ export class StartupController {
   }
 
   @Put(':id')
+  @Auth('ADMIN', 'STARTUP')
   @ApiOperation({ summary: 'Atualiza uma startup pelo ID' })
   @ApiResponse({
     status: 200,
@@ -162,14 +163,33 @@ export class StartupController {
   }
 
   @Delete(':id')
+  @Auth('ADMIN', 'STARTUP')
   @ApiOperation({ summary: 'Remove uma startup pelo ID' })
   @ApiResponse({
     status: 200,
     description: 'Startup removida com sucesso.',
+    type: StartupResponseDto,
   })
   @ApiResponse({ status: 404, description: 'ID não localizado.' })
   async remove(@Param('id') id: string): Promise<{ message: string }> {
     await this.startupService.remove(id);
     return { message: 'Startup removida com sucesso.' };
+  }
+
+  @Post('create/user')
+  @Auth('ADMIN')
+  @ApiOperation({ summary: 'Cria uma startup e o usuário principal' })
+  @ApiBody({ type: CreateStartupAndUserDto })
+  @ApiResponse({ status: 201, description: 'Startup criada com sucesso', type: CreateStartupWithUserResponseDto })
+  @ApiResponse({ status: 403, description: 'Usuário não tem permissão (não é Admin)' })
+  @ApiResponse({ status: 409, description: 'Startup ou usuário já existe' })
+  @ApiResponse({ status: 500, description: 'Erro interno do servidor' })
+  async createStartup(
+    @User('sub') user: string,
+    @Body() dto: CreateStartupAndUserDto,
+  ) {
+
+    return await this.startupService.createStartupWithUser(user, dto);
+
   }
 }

@@ -4,7 +4,7 @@ import { ValidationPipe, Logger } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
 async function bootstrap() {
-  const port = process.env.PORT_API
+  const port = process.env.PORT
   if (!port) throw new Error('variavel porta ausente')
   const logger = new Logger('Bootstrap');
 

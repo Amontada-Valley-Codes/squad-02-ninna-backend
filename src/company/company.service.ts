@@ -2,26 +2,54 @@ import { ConflictException, ForbiddenException, Injectable, InternalServerErrorE
 import { PrismaService } from '../prisma/prisma.service';
 import * as bcrypt from 'bcrypt';
 import { CreateCompanyAndManagerDto } from './dto/create-company_and_manager.dto';
+import { AuthService } from 'src/auth/auth.service';
 
 @Injectable()
 export class EmpresaService {
-  constructor(private prisma: PrismaService) { }
+  constructor(
+    private prisma: PrismaService,
+    private authService: AuthService,
+  ) { }
 
-  async create(data) {
-    const foundCNPJ = await this.prisma.company.findUnique({
-      where: { cnpj: data.cnpj },
+
+  async findAll(page: number, limit: number) {
+    const skip = (page - 1) * limit;
+
+    // Busca os dados paginados
+    const companies = await this.prisma.company.findMany({
+      skip,
+      take: limit,
+      select: {
+        id: true,
+        name: true,
+        cnpj: true,
+        description: true,
+        createdAt: true,
+        users: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            role: true,
+            phone: true,
+          },
+        },
+      },
+      orderBy: { createdAt: 'desc' }, // opcional: ordena por data de criação
     });
 
-    if (!foundCNPJ) {
-      return this.prisma.company.create({ data });
-    } else {
-      throw new ConflictException('Empresa já cadastrada');
-    }
-  }
+    // Conta total de registros
+    const total = await this.prisma.company.count();
 
-
-  findAll() {
-    return this.prisma.company.findMany();
+    return {
+      data: companies,
+      meta: {
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
+      },
+    };
   }
 
   async findOne(id) {
@@ -41,42 +69,35 @@ export class EmpresaService {
   }
 
   async createCompanyWithManager(adminId, dto: CreateCompanyAndManagerDto) {
-    // console.log(dto);
-    
-    // Verifica se quem chamou é Admin
-    const admin = await this.prisma.user.findUnique({ where: { id: adminId } });
-    if (!admin || admin.role !== 'ADMIN') {
-      throw new ForbiddenException('Somente o Admin global pode criar empresas');
-    }
-    // console.log(dto.managerPassword);
-    
-    const passwordHash = await bcrypt.hash(dto.managerPassword, 10);
+  const admin = await this.prisma.user.findUnique({ where: { id: adminId } });
+  if (!admin || admin.role !== 'ADMIN') {
+    throw new ForbiddenException('Somente o Admin global pode criar empresas');
+  }
 
-    
-   try {
-    return await this.prisma.company.create({
-      data: {
-        name: dto.name,
-        cnpj: dto.cnpj,
-        description: dto.description,
-        users: {
-          create: {
-            name: dto.managerName,
-            email: dto.managerEmail,
-            password: passwordHash,
-            role: 'MANAGER',
-          },
+    try {
+      const newCompany = await this.prisma.company.create({
+        data: {
+          name: dto.name,
+          cnpj: dto.cnpj,
+          description: dto.description,
         },
-      },
-      include: { users: true },
-    });
+      });
+
+      const manager = await this.authService.createInvite({
+        email: dto.managerEmail,
+        phone: dto.managerPhone,
+        role: 'MANAGER',
+      }, newCompany.id);
+
+      return { newCompany, manager }
+
+
   } catch (error) {
-    // Tratamento de erro de chave única do Prisma
     if (error.code === 'P2002') {
       throw new ConflictException(`A empresa com este ${error.meta.target} já existe`);
     }
-    // Qualquer outro erro inesperado
-    throw new InternalServerErrorException('Erro ao criar empresa');
+    throw new InternalServerErrorException('Erro ao criar empresa e gerente');
   }
-  }
+}
+
 }

@@ -1,6 +1,6 @@
-import { IsEmail, IsEnum, IsString, MinLength } from 'class-validator';
-import { ApiProperty } from '@nestjs/swagger';
-import { UserRole } from '@prisma/client';
+import { ApiProperty } from "@nestjs/swagger";
+import { UserRole } from "@prisma/client";
+import { IsEmail, IsEnum, IsString, MinLength } from "class-validator";
 
 export class RegisterDto {
   @ApiProperty({

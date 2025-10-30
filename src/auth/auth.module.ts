@@ -9,11 +9,13 @@ import { MailService } from 'src/mail/mail.service';
 @Module({
   imports: [
     JwtModule.register({
+      global: true,
       secret: process.env.JWT_SECRET,
       signOptions: {expiresIn: process.env.JWT_EXPIRES_IN}
     })
   ],
   providers: [AuthService, PrismaService, MailService ],
-  controllers: [AuthController]
+  controllers: [AuthController],
+  exports: [AuthService]
 })
 export class AuthModule {}

@@ -2,13 +2,16 @@
 CREATE TYPE "public"."UserRole" AS ENUM ('COMMON', 'EVALUATOR', 'MANAGER', 'ADMIN');
 
 -- CreateEnum
+CREATE TYPE "public"."UserStatus" AS ENUM ('ACTIVE', 'INACTIVE');
+
+-- CreateEnum
 CREATE TYPE "public"."Visibility" AS ENUM ('PUBLIC', 'INTERNAL');
 
 -- CreateEnum
 CREATE TYPE "public"."FunnelStage" AS ENUM ('IDEA_GENERATION', 'PRE_SCREENING', 'IDEATION', 'DETAILED_SCREENING', 'EXPERIMENTATION');
 
 -- CreateEnum
-CREATE TYPE "public"."ChallengeStatus" AS ENUM ('ACTIVE', 'INACTIVE', 'EXPIRED');
+CREATE TYPE "public"."ChallengeStatus" AS ENUM ('ACTIVE', 'INACTIVE', 'EXPIRED', 'PENDING');
 
 -- CreateEnum
 CREATE TYPE "public"."StartupStage" AS ENUM ('IDEATION', 'OPERATION', 'TRACTION', 'SCALE');
@@ -21,6 +24,9 @@ CREATE TYPE "public"."Technology" AS ENUM ('AI', 'MACHINE_LEARNING', 'BIG_DATA',
 
 -- CreateEnum
 CREATE TYPE "public"."ConnectionStatus" AS ENUM ('MATCH', 'INTEREST', 'POC_INVITATION', 'CONNECTED');
+
+-- CreateEnum
+CREATE TYPE "public"."Status" AS ENUM ('APPROVED', 'DENIED');
 
 -- CreateTable
 CREATE TABLE "public"."Company" (
@@ -42,6 +48,9 @@ CREATE TABLE "public"."User" (
     "email" TEXT NOT NULL,
     "password" TEXT NOT NULL,
     "role" "public"."UserRole" NOT NULL,
+    "phone" TEXT,
+    "pictures" JSONB,
+    "status" "public"."UserStatus" NOT NULL DEFAULT 'ACTIVE',
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
 
@@ -53,6 +62,7 @@ CREATE TABLE "public"."Invite" (
     "id" TEXT NOT NULL,
     "email" TEXT NOT NULL,
     "role" "public"."UserRole" NOT NULL,
+    "phone" TEXT NOT NULL,
     "companyId" TEXT NOT NULL,
     "token" TEXT NOT NULL,
     "used" BOOLEAN NOT NULL DEFAULT false,
@@ -160,6 +170,58 @@ CREATE TABLE "public"."ChallengeStartupConnection" (
     CONSTRAINT "ChallengeStartupConnection_pkey" PRIMARY KEY ("id")
 );
 
+-- CreateTable
+CREATE TABLE "public"."Checklist" (
+    "id" TEXT NOT NULL,
+    "challengeId" TEXT NOT NULL,
+    "technicalFeasibility" BOOLEAN NOT NULL DEFAULT false,
+    "potentialImpact" BOOLEAN NOT NULL DEFAULT false,
+    "marketDemand" BOOLEAN NOT NULL DEFAULT false,
+    "financialFeasibility" BOOLEAN NOT NULL DEFAULT false,
+    "rightTiming" BOOLEAN NOT NULL DEFAULT false,
+    "innovation" BOOLEAN NOT NULL DEFAULT false,
+    "scalability" BOOLEAN NOT NULL DEFAULT false,
+    "goalClarity" BOOLEAN NOT NULL DEFAULT false,
+    "acceptableRisks" BOOLEAN NOT NULL DEFAULT false,
+    "availableResources" BOOLEAN NOT NULL DEFAULT false,
+    "status" "public"."Status" NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "Checklist_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "public"."DetailedScreening" (
+    "id" TEXT NOT NULL,
+    "challengeId" TEXT NOT NULL,
+    "innovation" TEXT NOT NULL,
+    "innovationNote" INTEGER NOT NULL,
+    "technicalFeasibility" TEXT NOT NULL,
+    "feasibilityNote" INTEGER NOT NULL,
+    "marketPotential" TEXT NOT NULL,
+    "potentialNote" INTEGER NOT NULL,
+    "socialImpact" TEXT NOT NULL,
+    "impactNote" INTEGER NOT NULL,
+    "profitability" TEXT NOT NULL,
+    "profitabilityNote" INTEGER NOT NULL,
+    "implementationTime" TEXT NOT NULL,
+    "implementationNote" INTEGER NOT NULL,
+    "scalability" TEXT NOT NULL,
+    "scalabilityNote" INTEGER NOT NULL,
+    "competitiveDifferentiation" TEXT NOT NULL,
+    "differentiationNote" INTEGER NOT NULL,
+    "sustainability" TEXT NOT NULL,
+    "sustainabilityNote" INTEGER NOT NULL,
+    "strategicAlignment" TEXT NOT NULL,
+    "strategicNote" INTEGER NOT NULL,
+    "score" INTEGER NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "DetailedScreening_pkey" PRIMARY KEY ("id")
+);
+
 -- CreateIndex
 CREATE UNIQUE INDEX "Company_cnpj_key" ON "public"."Company"("cnpj");
 
@@ -180,6 +242,12 @@ CREATE UNIQUE INDEX "IdeaLike_ideaId_userId_key" ON "public"."IdeaLike"("ideaId"
 
 -- CreateIndex
 CREATE UNIQUE INDEX "Startup_cnpj_key" ON "public"."Startup"("cnpj");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "Checklist_challengeId_key" ON "public"."Checklist"("challengeId");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "DetailedScreening_challengeId_key" ON "public"."DetailedScreening"("challengeId");
 
 -- AddForeignKey
 ALTER TABLE "public"."User" ADD CONSTRAINT "User_companyId_fkey" FOREIGN KEY ("companyId") REFERENCES "public"."Company"("id") ON DELETE CASCADE ON UPDATE CASCADE;
@@ -222,3 +290,9 @@ ALTER TABLE "public"."ChallengeStartupConnection" ADD CONSTRAINT "ChallengeStart
 
 -- AddForeignKey
 ALTER TABLE "public"."ChallengeStartupConnection" ADD CONSTRAINT "ChallengeStartupConnection_startupId_fkey" FOREIGN KEY ("startupId") REFERENCES "public"."Startup"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "public"."Checklist" ADD CONSTRAINT "Checklist_challengeId_fkey" FOREIGN KEY ("challengeId") REFERENCES "public"."Challenge"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "public"."DetailedScreening" ADD CONSTRAINT "DetailedScreening_challengeId_fkey" FOREIGN KEY ("challengeId") REFERENCES "public"."Challenge"("id") ON DELETE CASCADE ON UPDATE CASCADE;
